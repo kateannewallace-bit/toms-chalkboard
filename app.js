@@ -28,7 +28,7 @@ const SKILLS = {
   place:    { name: 'Place value',     levels: ['Tens and ones blocks', 'Hundreds, tens and ones blocks', 'Value of a digit', 'Expanded form (300 + 40 + 6)', 'Compare with > and <', 'Regrouping (13 tens)', 'Thousands blocks', 'Value of a digit to 9,999', 'Value of a digit to 999,999', 'Compare big numbers', 'Listen and find the number'] },
   patterns: { name: 'Counting patterns', levels: ['Skip-count by 5s and 10s', 'Even or odd?', 'Count by 10s and 100s from any number', 'Count back by 10s and 100s'] },
   arrays:   { name: 'Arrays',          levels: ['How many dots?', 'Match the number sentence', 'Bigger arrays', 'Equal rows (first sharing)'] },
-  money:    { name: 'Money',           levels: ['Pennies, nickels and dimes', 'Add quarters', 'Coins and dollars', 'Money stories', 'Pay and get change', 'How many can you buy?', 'Shopping trip: change in bills and coins'] },
+  money:    { name: 'Money',           levels: ['How many cents is each coin?', 'Pennies, nickels and dimes', 'Add quarters', 'Coins and dollars', 'Money stories', 'Dollars and cents: 250¢ = $2.50', 'Add money ($2.50 + 75¢)', 'Take away money ($5.00 − $1.25)', 'Pay and get change', 'How many can you buy?', 'Shopping trip: change in bills and coins'] },
   time:     { name: 'Telling time',    levels: ["O'clock", 'Half past', 'Quarter past and quarter to', 'Five-minute times', 'Almost the next hour (5:50)', 'How much later? (whole hours)', 'How much later? (minutes)', 'How long did it take?', 'Days, weeks and months', 'Read a calendar page'] },
   measure:  { name: 'Measuring',       levels: ['Measure with a ruler', "Ruler that doesn't start at 0", 'How much longer?', 'Length stories'] },
   graphs:   { name: 'Graphs',          levels: ['Picture graphs', 'Bar graphs', 'How many more?', 'How many in all?', 'Line plots: how many?', 'Line plots: compare and total', 'Make a line plot from a list'] },
@@ -72,7 +72,7 @@ const goalMet = () => goalDone() >= state.goal.target;
 
 function defaultState() {
   return {
-    levels: { add: 4, sub: 2, place: 2, patterns: 1, arrays: 2, money: 1, time: 1, measure: 1, graphs: 1, shapes: 1, words: 2, times: 4, missing: 1, thinking: 1, logic: 1, bonds: 3, order: 1, squares: 1, powers: 1, negatives: 1, missimp: 1, divide: 1, fractions: 1, factors: 1, round: 1, area: 1, chance: 1, roman: 1 }, squaresV2: true, squaresV3: true, placeV2: true, quietDefault: true,
+    levels: { add: 4, sub: 2, place: 2, patterns: 1, arrays: 2, money: 1, time: 1, measure: 1, graphs: 1, shapes: 1, words: 2, times: 4, missing: 1, thinking: 1, logic: 1, bonds: 3, order: 1, squares: 1, powers: 1, negatives: 1, missimp: 1, divide: 1, fractions: 1, factors: 1, round: 1, area: 1, chance: 1, roman: 1 }, squaresV2: true, squaresV3: true, placeV2: true, moneyV2: true, quietDefault: true,
     on: { add: true, sub: true, place: true, patterns: false, arrays: true, money: true, time: true, measure: false, graphs: false, shapes: false, words: true, times: true, missing: false, thinking: true, logic: true, bonds: true, order: true, squares: false, powers: true, negatives: false, missimp: true, divide: true, fractions: true, factors: false, round: false, area: false, chance: false, roman: false },
     rec: {}, slips: {}, sessions: [], log: [],
     cards: [], stretch: {}, mastered: {}, cleared: 0,
@@ -134,6 +134,18 @@ function normalize(s) {
     (s.log || []).forEach(l => { if (l.k === 'bignums') { l.k = 'place'; if (l.to) l.to += 6; } });
     (s.sessions || []).forEach(x => { if (x.skills) x.skills = [...new Set(x.skills.map(k => k === 'bignums' ? 'place' : k))]; });
     s.placeV2 = true;
+  }
+  // Money gained a coin-values level at the start and three dollars-and-cents levels before paying and change
+  if (raw.levels && !raw.moneyV2) {
+    const map = { 1: 2, 2: 3, 3: 4, 4: 5, 5: 9, 6: 10, 7: 11 }, to = l => map[l] || l;
+    if (s.levels.money) s.levels.money = to(s.levels.money);
+    (s.cards || []).forEach(c => { if (c.skill === 'money') c.level = to(c.level); });
+    const weak = {};
+    for (const [k, w] of Object.entries(s.weak || {})) {
+      if (w && w.skill === 'money') { w.level = to(w.level); weak[`money|${w.level}|${w.sub || ''}`] = w; } else weak[k] = w;
+    }
+    s.weak = weak;
+    s.moneyV2 = true;
   }
   // drop topics that no longer exist, and reopen any topic that was mastered before it grew new levels
   for (const k of Object.keys(s.levels)) if (!SKILLS[k]) { delete s.levels[k]; delete s.on[k]; delete s.rec[k]; delete s.stretch[k]; delete s.mastered[k]; delete s.done[k]; if (s.goalBase) delete s.goalBase[k]; }
@@ -900,8 +912,15 @@ function genPatterns(L) {
   const by = Math.abs(step), dir = step > 0 ? 'Count by' : 'Count back by';
   return { skill: 'patterns', q, ask: 'What number goes in the box?', speak: `${seq.map((v, i) => i === miss ? 'blank' : v).join(', ')}. What number goes in the blank?`, ans, distract: [[ans + (step > 0 ? 1 : -1) * (by === 100 ? 10 : 1), 'counted by the wrong amount'], [ans + step, 'skipped a step'], [ans - step, 'repeated a step'], [ans + (step > 0 ? 1 : -1), 'counted by ones']], explain: `${dir} ${by}s: ${seq.join(', ')}` };
 }
+// Money levels: 1 coin values and 6–8 dollars-and-cents math (coins.js), 9–11 paying and change (shop.js).
+// Levels 2–5 are the original first four, which genMoneyCount still numbers 1–4.
 function genMoney(L) {
-  if (L >= 5) return genShop(L); // paying and change live in shop.js
+  if (L === 1) return genCoinValues();
+  if (L >= 9) return genShop(L - 4);
+  if (L >= 6) return genDollarsCents(L);
+  return genMoneyCount(L - 1);
+}
+function genMoneyCount(L) {
   const pool = L === 1 ? ['d', 'n', 'p'] : ['q', 'd', 'n', 'p'];
   if (L <= 3) {
     const list = Array.from({ length: rand(L === 1 ? 2 : 3, L === 1 ? 6 : 6) }, () => pick(pool));
@@ -1071,7 +1090,7 @@ const HANDS = {
   place: 'Bundle sticks or straws into tens with yarn. Ten bundles tied together make a hundred. Build your child’s age, then the year. Later, find big numbers in the world (a page count, a mileage sign) and read them together.',
   patterns: 'Hop along stepping stones counting by 5s, then by 10s. Pair up socks from the laundry: even or odd?',
   arrays: 'Lay out acorns or stones in rows on a wool cloth: 3 rows of 4, then 4 rows of 3. Same number?',
-  money: 'Play shop with real coins. Price a few things at the nature table and let your child pay and make change.',
+  money: 'Sort a jar of coins into pennies, nickels, dimes and quarters. Which is biggest? Which is worth the most? Then play shop with real coins. Price a few things at the nature table and let your child pay and make change.',
   time: 'Wind a real clock (or a toy one) slowly from 5:00 to 6:00 and watch the short hand creep. At 5:50 it is almost at 6, but it is still 5 o’clock-something. Then make a clock from a paper plate with a short and a long hand. Set it to bedtime, lunch and the walk to school.',
   measure: 'Measure a foot, a leaf and a stick with a ruler or a string. Which is longest? By how much?',
   graphs: 'Count the birds or the colors of leaves on a walk. Make a picture graph together with crayons back home.',
@@ -1559,25 +1578,75 @@ const TR_CHEERS = [
    ['Bully', 'My son Quentin once took Algonquin the pony up the White House elevator. This round deserves a parade like that!'],
    ['Splendid', 'Sharp as a cowboy on my Dakota ranch!'],
    ['Bully', "Grand as the Grand Canyon, which I protected! Leave it as it is: you can't improve on it!"],
-   ['Splendid', 'I saved 51 bird reserves for pelicans, egrets and herons. You just earned a whole flock of gold stars!']],
+   ['Splendid', 'I saved 51 bird reserves for pelicans, egrets and herons. You just earned a whole flock of gold stars!'],
+   ['Bully', 'The teddy bear is named after me! A toy maker called it "Teddy\'s bear" in 1902. That round deserves a big bear hug!'],
+   ['Splendid', 'I was the first president to dive under the sea in a submarine. You dove deep into these problems!'],
+   ['Bully', 'In 1910 I was the first president to fly in an airplane. Your math is flying high too!'],
+   ['Capital', 'I was the first president to ride in an automobile in public. You zoomed through this round!'],
+   ['Bully', 'I was the youngest president ever, just 42 years old. Young minds can do great things, like you just did!'],
+   ['Splendid', 'I once rode nearly 100 miles on horseback in a single day to show it could be done. What a ride this round was!'],
+   ['Dee-lighted', 'My face is carved into Mount Rushmore, sixty feet tall. That was a mountain-sized round!'],
+   ['Bully', 'I sent sixteen white battleships, the Great White Fleet, all the way around the world. You sailed right through!'],
+   ['Superb', 'I climbed the Matterhorn, a giant mountain in Switzerland, when I was 22. You just climbed to the top!'],
+   ['Bully', 'The Rough Riders had a mountain lion named Josephine and an eagle named Teddy as mascots. They would roar and screech for you!'],
+   ['Splendid', 'When I visited Panama, I climbed into the seat of a giant steam shovel. You dug right into these problems!'],
+   ['Capital', 'When I was nine, I started my own natural history museum in my bedroom. You are a true scientist of numbers!'],
+   ['Dee-lighted', 'I protected Mesa Verde, where people long ago built whole villages into the cliffs. You built this round just as cleverly!'],
+   ['Bully', 'The big Roosevelt elk of the Pacific forests is named after me. You stood as proud as an elk this round!'],
+   ['Splendid', 'In 1912 I said I felt "as strong as a bull moose." That round was bull-moose strong!'],
+   ['Bully', 'I was the first president to visit another country while in office. I went to see the Panama Canal being dug. You have traveled far in math!']],
   [['Dee-lighted', 'Fine work! My macaw, Eli Yale, would squawk hooray!'],
    ['Bully', 'My guinea pigs, Admiral Dewey and Fighting Bob Evans, are cheering!'],
    ['Fine work', "Steady and strong, like digging the Panama Canal one shovel at a time."],
    ['Hooray', 'Slippers, my cat with six toes on each paw, gives you a six-toed salute!'],
    ['Well done', 'Like camping under the giant trees at Yosemite with John Muir: a grand adventure!'],
    ['Fine work', 'I made Devils Tower the very first national monument. Your math is standing just as tall!'],
-   ['Hooray', 'I protected 150 national forests. Your math is growing like a mighty forest!']],
+   ['Hooray', 'I protected 150 national forests. Your math is growing like a mighty forest!'],
+   ['Hooray', 'My kitten Tom Quartz once chased the Speaker of the House down the White House stairs. You chased down these answers!'],
+   ['Fine work', 'My family kept a one-legged rooster, a hyena named Bill and a pig named Maude. A grand menagerie, and a grand round!'],
+   ['Well done', 'My son Quentin and his White House Gang shot spitballs at a painting of President Andrew Jackson. You hit the mark much better!'],
+   ['Bully', 'I gave the White House its name. Before me, people called it the Executive Mansion! Good work deserves a good name.'],
+   ['Fine work', 'I read books in English, French and German. You are reading numbers more and more easily!'],
+   ['Hooray', 'In the Dakota Badlands I was a cowboy and a deputy sheriff. You rounded up these problems like a real cowpoke!'],
+   ['Well done', 'I played tennis with friends so often that people called them the "Tennis Cabinet." That was a strong volley of answers!'],
+   ['Fine work', 'I loved point-to-point hikes: over, under or through, but never around. You went straight through!'],
+   ['Hooray', 'I protected the Petrified Forest, where ancient trees turned to stone. Your skills are getting rock-solid!'],
+   ['Well done', 'I helped bring back the American bison with a new herd in Oklahoma. Your math is charging ahead like a buffalo!'],
+   ['Fine work', 'My son said my coffee cup was so big it was more like a bathtub! You have earned a big cup of cocoa.'],
+   ['Hooray', 'I could tell many birds apart just by their songs. Your answers sang this round!'],
+   ['Bully', 'I saved Muir Woods, a forest of giant redwoods near San Francisco. Your math is growing tall like a redwood!']],
   [['A good, strenuous effort', 'My children once sneaked Algonquin the pony into the White House elevator. With practice, surprising things are possible!'],
    ['Keep at it', 'Mapping the River of Doubt in Brazil was hard, and we did it step by step.'],
    ['Onward', 'Saving forests and parks took years of work. Good things take practice!'],
    ['Good effort', 'Jonathan Edwards, my black bear, would growl: keep trying!'],
-   ['Keep growing', 'A forest grows one tree at a time. I protected 230 million acres of wild land, one piece at a time!']],
+   ['Keep growing', 'A forest grows one tree at a time. I protected 230 million acres of wild land, one piece at a time!'],
+   ['Keep going', 'When I got my first glasses at 13, I was amazed how much I had been missing. Look closely, and you will see more each time!'],
+   ['Good effort', 'I wrote more than 35 books, one page at a time. You are writing your math story one problem at a time!'],
+   ['Onward', 'I boxed and wrestled to grow strong. Your brain grows stronger with every round!'],
+   ['Keep at it', 'When I first went out West, the cowboys teased me for my glasses. I kept working until I was one of them!'],
+   ['Good effort', 'I practiced jiu-jitsu in the White House and got thrown onto the mat plenty of times. Getting back up is the whole trick!'],
+   ['Onward', 'Building the Panama Canal took ten years. Great things take time, and so does great math!'],
+   ['Keep growing', 'Crater Lake, which I made a national park, filled up with rain and snow over hundreds of years. Practice adds up the same way!'],
+   ['Good effort', 'Even I had to study hard at Harvard. Practice makes progress!'],
+   ['Keep at it', 'I learned to ride the half-wild horses on my ranch by falling off and climbing back on. Climb back on!'],
+   ['Onward', 'When thieves took my boat on the Little Missouri River, I built a new one and chased them for days until I caught them. Never give up!'],
+   ['Keep growing', 'I watched birds all my life and kept lists of every kind I saw. Keep collecting what you learn, and your list will grow fast!']],
   [['Steady on', "Every Rough Rider has hard days. Let's charge again!"],
    ['Chin up', 'When I was a boy, asthma made it hard to breathe. I practiced every day and grew strong. So can you!'],
    ['Courage', 'On the River of Doubt we lost our canoes in the rapids, but we kept going. Try again!'],
    ['Steady on', 'Even Pete, my bull terrier, had bad days. He once chased an ambassador! Tomorrow is a fresh start.'],
    ['Never mind', "My daughter Alice's snake, Emily Spinach, didn't learn to slither in a day. Keep practicing!"],
-   ['Steady on', 'Pelican Island was a tiny bird reserve, but it was the first, and it grew into 51! Small starts lead to big things.']],
+   ['Steady on', 'Pelican Island was a tiny bird reserve, but it was the first, and it grew into 51! Small starts lead to big things.'],
+   ['Chin up', 'People said a boy with weak lungs and poor eyes could never be a cowboy. I proved them wrong. You can do it too!'],
+   ['Steady on', 'I lost the election of 1912, but I kept working for the things I believed in. One round is never the end!'],
+   ['Courage', 'In the Amazon jungle I got very sick, and my son Kermit helped me keep going. Ask for help, and keep going!'],
+   ['Steady on', 'Mapping the River of Doubt was so hard that Brazil named the river after me: the Rio Roosevelt. Hard things are worth it!'],
+   ['Never mind', 'Our rooster had only one leg, and he still got around just fine. Keep hopping along!'],
+   ['Chin up', 'Even the Great White Fleet sailed through stormy seas. Ships sail on, and so will you!'],
+   ['Steady on', 'I lost my first race to be mayor of New York. Years later I became president! Keep going.'],
+   ['Courage', 'I always said the person who counts is the one in the arena, trying hard, even if they stumble. You are in the arena!'],
+   ['Chin up', 'A boxing match left me with one weak eye, and I still read a book a day. Keep going!'],
+   ['Never mind', 'My badger Josiah sometimes nipped people on the ankles. Nobody gets everything right the first time!']],
 ];
 const PLAIN_CHEERS = [
   [['Wonderful work', ''], ['Brilliant', ''], ['Superb', '']],
@@ -1585,13 +1654,20 @@ const PLAIN_CHEERS = [
   [['Good practice', ''], ['Good effort', 'Every round makes you stronger.']],
   [['Keep going', 'Tricky ones help you grow.'], ['Good try', 'Hard problems are how we learn.']],
 ];
-let lastCheer = '';
+// Each tier deals its cheers out of a shuffled deck saved with progress, so every one is seen
+// before any repeats. A new deck never starts with the cheer that ended the last one.
 function pickCheer(tier) {
-  const pool = (tr() ? TR_CHEERS : PLAIN_CHEERS)[tier];
-  let c;
-  do { c = pool[Math.floor(Math.random() * pool.length)]; } while (pool.length > 1 && c[1] + c[0] === lastCheer);
-  lastCheer = c[1] + c[0];
-  return { tier, head: c[0], line: c[1] };
+  const pool = (tr() ? TR_CHEERS : PLAIN_CHEERS)[tier], key = `${tr() ? 'tr' : 'plain'}${tier}`;
+  state.cheerDeck = state.cheerDeck || {};
+  const deck = state.cheerDeck[key] || { left: [], last: -1 };
+  deck.left = deck.left.filter(i => i < pool.length);
+  if (!deck.left.length) {
+    deck.left = shuffle(pool.map((_, i) => i));
+    if (deck.left.length > 1 && deck.left[0] === deck.last) deck.left.push(deck.left.shift());
+  }
+  const i = deck.left.shift();
+  deck.last = i; state.cheerDeck[key] = deck; save();
+  return { tier, head: pool[i][0], line: pool[i][1] };
 }
 
 function renderDone() {
