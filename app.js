@@ -23,8 +23,8 @@ const N = () => childName() || 'Pip';
 const greet = s => childName() ? `${s}, ${childName()}!` : `${s}!`;
 
 const SKILLS = {
-  add:      { name: 'Adding',          levels: ['Sums to 10', 'Make a ten (8 + 7)', 'Two-digit + one-digit, carrying', 'Two-digit + two-digit, carrying', 'Three-digit + two-digit', 'Three-digit + three-digit', 'Four-digit adding'] },
-  sub:      { name: 'Taking away',     levels: ['Within 10', 'Within 20', 'Two-digit − one-digit', 'Two-digit − two-digit, no borrowing', 'Two-digit with borrowing', 'Three-digit with borrowing'] },
+  add:      { name: 'Addition',          levels: ['Sums to 10', 'Make a ten (8 + 7)', 'Two-digit + one-digit, carrying', 'Two-digit + two-digit, carrying', 'Three-digit + two-digit', 'Three-digit + three-digit', 'Four-digit adding'] },
+  sub:      { name: 'Subtraction',     levels: ['Within 10', 'Within 20', 'Two-digit − one-digit', 'Two-digit − two-digit, no borrowing', 'Two-digit with borrowing', 'Three-digit with borrowing'] },
   place:    { name: 'Place value',     levels: ['Tens and ones blocks', 'Hundreds, tens and ones blocks', 'Value of a digit', 'Expanded form (300 + 40 + 6)', 'Compare with > and <', 'Regrouping (13 tens)', 'Thousands blocks', 'Value of a digit to 9,999', 'Value of a digit to 999,999', 'Compare big numbers', 'Listen and find the number'] },
   patterns: { name: 'Counting patterns', levels: ['Skip-count by 5s and 10s', 'Even or odd?', 'Count by 10s and 100s from any number', 'Count back by 10s and 100s'] },
   arrays:   { name: 'Arrays',          levels: ['How many dots?', 'Match the number sentence', 'Bigger arrays', 'Equal rows (first sharing)'] },
@@ -44,6 +44,7 @@ const SKILLS = {
   squares:  { name: 'Squares & roots', levels: ['Square numbers to 5²', 'Square numbers to 10²', 'Spot the square number', 'Square roots with blocks (to √100)', 'Square and root undo each other', 'Odd numbers build squares', 'Square roots to √144', 'Multiply roots (√4 × √9 = √36)', 'Split a root (√400 = √4 × √100)', 'Squares to 15² (split into parts)', 'Square roots to √225', 'Divide roots (√72 ÷ √2)', 'Adding roots is different', 'Squares to 19²', 'Square roots to √361', 'Like roots add up (2√3 + 5√3)', 'Simplify roots (√12 = 2√3)', 'Cube roots (∛8 = 2)', '★ Root detective: the clues', '★ Root detective: solve it (to √900)'] },
   powers:   { name: 'Exponents', levels: ['What does 2³ mean?', 'Small powers (2⁴ = 16)', 'Multiply: count the 2s (2² × 2³)', 'Powers of 10', 'Multiply: add the exponents', 'Divide: cross them out (2⁵ ÷ 2²)', 'Divide: subtract the exponents', 'The zero power (5⁰ = 1)', 'Power of a power ((2³)²)', 'Adding powers is different', 'Mixing the rules', 'Letters (a³ × a⁴)'] },
   negatives: { name: 'Below zero',     levels: ['Frog jumps past zero', 'Take away past zero (3 − 5)', 'Start below zero (−4 + 6)', 'Cold-weather stories'] },
+  multiply: { name: 'Multipli\u00ADcation',  levels: ['Equal groups (pictures)', 'Adding again and again (4 + 4 + 4 = 3 × 4)', 'The × sign means groups of', 'Turn it around (3 × 4 = 4 × 3)', 'Fact families', '×2, ×5 and ×10', '×3 and ×4', 'All the facts to 10 × 10', 'Mystery number (☐ × 4 = 20)', 'Times tens and hundreds (7 × 30)', 'Multiplication stories', 'Split to multiply (23 × 4)', 'Two-digit × two-digit (14 × 12)'] },
   divide:   { name: 'Division',        levels: ['Share equally (pictures)', 'How many groups? (pictures)', 'The ÷ sign means share', 'Times helps divide (3 × 4 = 12)', 'Fact families', '÷2, ÷5 and ÷10', '÷3 and ÷4', 'All the facts to 100 ÷ 10', 'Mystery number (☐ ÷ 4 = 5)', 'Leftovers (pictures)', 'Remainders (17 ÷ 5 = 3 r 2)', 'Division stories', 'Split to divide (72 ÷ 3)'] },
   fractions: { name: 'Fractions',      levels: ['One part shaded (1/4)', 'Several parts shaded (3/4)', 'Fraction of a group (1/3 of 12)', 'Some parts of a group (3/4 of 12)', 'Fractions on a number line', 'Compare: same bottom number', 'Compare: same top number', 'Equal fractions (1/2 = 2/4)', 'Fractions that make wholes (6/3 = 2)', 'Add fractions (same bottom)', 'Take away fractions (same bottom)', 'Fraction stories'] },
   factors:  { name: 'Factors & primes', levels: ['Multiples (count by 3s, 4s, 6s)', 'Factor pairs with arrays (12 = 3 × 4)', 'Is it a factor?', 'All the factors of a number', 'Prime or not?', 'When do they meet? (common multiples)', 'Biggest common factor', 'Prime factor trees (12 = 2 × 2 × 3)', 'Prime factors with powers (12 = 2² × 3)'] },
@@ -55,8 +56,8 @@ const SKILLS = {
 // Topics grouped by strand. The ones from Khan Academy's 2nd grade units carry a small "2nd" badge.
 const GROUPS = [
   { title: 'Numbers', note: 'Place value, counting, rounding', keys: ['place', 'patterns', 'round', 'roman', 'negatives'] },
-  { title: 'Adding & taking away', note: '', keys: ['add', 'sub', 'bonds', 'words'] },
-  { title: 'Times & sharing', note: 'Multiplying, dividing, fractions', keys: ['arrays', 'times', 'divide', 'fractions', 'factors'] },
+  { title: 'Addition & subtraction', note: '', keys: ['add', 'sub', 'bonds', 'words'] },
+  { title: 'Times & sharing', note: 'Multiplying, dividing, fractions', keys: ['arrays', 'multiply', 'times', 'divide', 'fractions', 'factors'] },
   { title: 'Measuring, time & data', note: '', keys: ['money', 'time', 'measure', 'area', 'graphs', 'shapes'] },
   { title: 'The road to algebra', note: 'Order of operations leads into the mystery-number equations', keys: ['order', 'missing', 'missimp', 'squares', 'powers'] },
   { title: 'Puzzles & reasoning', note: '', keys: ['thinking', 'logic', 'chance'] },
@@ -72,8 +73,8 @@ const goalMet = () => goalDone() >= state.goal.target;
 
 function defaultState() {
   return {
-    levels: { add: 4, sub: 2, place: 2, patterns: 1, arrays: 2, money: 1, time: 1, measure: 1, graphs: 1, shapes: 1, words: 2, times: 4, missing: 1, thinking: 1, logic: 1, bonds: 3, order: 1, squares: 1, powers: 1, negatives: 1, missimp: 1, divide: 1, fractions: 1, factors: 1, round: 1, area: 1, chance: 1, roman: 1 }, squaresV2: true, squaresV3: true, placeV2: true, moneyV2: true, quietDefault: true,
-    on: { add: true, sub: true, place: true, patterns: false, arrays: true, money: true, time: true, measure: false, graphs: false, shapes: false, words: true, times: true, missing: false, thinking: true, logic: true, bonds: true, order: true, squares: false, powers: true, negatives: false, missimp: true, divide: true, fractions: true, factors: false, round: false, area: false, chance: false, roman: false },
+    levels: { add: 4, sub: 2, place: 2, patterns: 1, arrays: 2, money: 1, time: 1, measure: 1, graphs: 1, shapes: 1, words: 2, times: 4, missing: 1, thinking: 1, logic: 1, bonds: 3, order: 1, squares: 1, powers: 1, negatives: 1, missimp: 1, multiply: 1, divide: 1, fractions: 1, factors: 1, round: 1, area: 1, chance: 1, roman: 1 }, squaresV2: true, squaresV3: true, placeV2: true, moneyV2: true, quietDefault: true,
+    on: { add: true, sub: true, place: true, patterns: false, arrays: true, money: true, time: true, measure: false, graphs: false, shapes: false, words: true, times: true, missing: false, thinking: true, logic: true, bonds: true, order: true, squares: false, powers: true, negatives: false, missimp: true, multiply: true, divide: true, fractions: true, factors: false, round: false, area: false, chance: false, roman: false },
     rec: {}, slips: {}, sessions: [], log: [],
     cards: [], stretch: {}, mastered: {}, cleared: 0,
     worlds: { hunter: true, knights: true, pixies: true, tailypo: true, greek: true, egypt: true, shakespeare: true, nature: true, pan: true }, seasonal: true,
@@ -1106,6 +1107,7 @@ const HANDS = {
   squares: 'Build squares from beeswax blocks: 1, then 4, then 9. Add one L-shaped layer of a new color each time.',
   powers: 'Fold a sheet of paper in half, again and again. Count the layers each time: 2, 4, 8… that is 2¹, 2², 2³. How many folds before it won’t fold any more?',
   negatives: 'Draw a chalk number line on the sidewalk with 0 in the middle. Hop forward and back, past zero.',
+  multiply: 'Set out equal groups of acorns on plates: 3 plates of 4. Count them all, then say it as 3 × 4. Swap to 4 plates of 3: same number?',
   divide: 'Deal out a bowl of chestnuts to everyone at the table like cards: one for you, one for me. Does it come out even? What is left over?',
   fractions: 'Cut an apple, a pie or a folded paper into halves, fourths and eighths. Which is bigger, one fourth or one eighth? Share 12 acorns: what is one third of them?',
   factors: 'Take 12 beeswax blocks and find every rectangle you can make: 1 by 12, 2 by 6, 3 by 4. Try 13. Why only one way? That makes 13 prime.',
@@ -1115,7 +1117,7 @@ const HANDS = {
   roman: 'Look for Roman numerals on clock faces, old buildings, book chapters and film credits. Build them with sticks: I, V, X.',
 };
 
-const GEN = { add: genAdd, sub: genSub, place: genPlace, patterns: genPatterns, arrays: genArrays, money: genMoney, time: genTime, measure: genMeasure, graphs: genGraphs, shapes: genShapes, words: genWords, times: genTimes, missing: genMissing, missimp: genSimplify, squares: genSquares, negatives: genNegatives, divide: genDivide, fractions: genFractions, factors: genFactors, round: genRounding, area: genArea, chance: genChance, roman: genRoman, thinking: genThinking, logic: genLogic, bonds: genBonds, order: genOrder, powers: genPowers };
+const GEN = { add: genAdd, sub: genSub, place: genPlace, patterns: genPatterns, arrays: genArrays, money: genMoney, time: genTime, measure: genMeasure, graphs: genGraphs, shapes: genShapes, words: genWords, times: genTimes, missing: genMissing, missimp: genSimplify, squares: genSquares, negatives: genNegatives, multiply: genMultiply, divide: genDivide, fractions: genFractions, factors: genFactors, round: genRounding, area: genArea, chance: genChance, roman: genRoman, thinking: genThinking, logic: genLogic, bonds: genBonds, order: genOrder, powers: genPowers };
 
 function buildChoices(ans, distract, neg) {
   const seen = new Set([String(ans)]), out = [{ v: ans, ok: true }];
@@ -1131,7 +1133,7 @@ function buildChoices(ans, distract, neg) {
   return shuffle(out);
 }
 // the level from which each topic answers on the number pad (missing = never; money keeps choices because of the decimal point)
-const PAD_FROM = { add: 1, sub: 1, times: 1, divide: 1, bonds: 1, missing: 1, negatives: 1, words: 2, place: 3, patterns: 3, graphs: 3, measure: 3, area: 1, roman: 1, round: 2, chance: 2, fractions: 3, factors: 2, squares: 5, powers: 4, order: 6, time: 8 };
+const PAD_FROM = { add: 1, sub: 1, times: 1, multiply: 1, divide: 1, bonds: 1, missing: 1, negatives: 1, words: 2, place: 3, patterns: 3, graphs: 3, measure: 3, area: 1, roman: 1, round: 2, chance: 2, fractions: 3, factors: 2, squares: 5, powers: 4, order: 6, time: 8 };
 // kind: 'current' (his level), 'easier' (review a level below), 'stretch' (next level up), 'again' (spaced review of a miss)
 function makeProblem(skill, level = state.levels[skill], seed = newSeed(), kind = 'current') {
   level = Math.max(1, Math.min(level, SKILLS[skill].levels.length));
@@ -1161,7 +1163,7 @@ let screen = 'home', sess = null, lastChanges = [], confirmReset = false, confir
 const REVIEW_DAYS = [1, 3, 7, 14, 30];
 const DAY = 864e5;
 const startOfDay = () => new Date().setHours(0, 0, 0, 0);
-const UNLOCK_ORDER = ['add', 'sub', 'place', 'arrays', 'times', 'divide', 'words', 'money', 'time', 'patterns', 'measure', 'graphs', 'shapes', 'fractions', 'round', 'area', 'order', 'missing', 'missimp', 'thinking', 'logic', 'bonds', 'factors', 'squares', 'powers', 'chance', 'roman', 'negatives'];
+const UNLOCK_ORDER = ['add', 'sub', 'place', 'arrays', 'multiply', 'times', 'divide', 'words', 'money', 'time', 'patterns', 'measure', 'graphs', 'shapes', 'fractions', 'round', 'area', 'order', 'missing', 'missimp', 'thinking', 'logic', 'bonds', 'factors', 'squares', 'powers', 'chance', 'roman', 'negatives'];
 function readyToStretch(k) {
   const r = (state.rec[k] || []).slice(-6);
   return r.length >= 4 && r.filter(Boolean).length / r.length >= 0.75;
@@ -1469,6 +1471,37 @@ function suggestions() {
   }
   return out.sort((a, b) => b.score - a.score).slice(0, 3);
 }
+/* ---------- what to do next: topics that need practice, and topics that need another one first ----------
+   PREREQS: a topic builds on another topic reaching a level. While a topic is still near its start
+   and that groundwork isn't there yet, its card says which topic to do first.
+   practiceNext(): up to five topics that are ready and short on practice: the ones slipping
+   (Suggested next) first, then the least-practiced, so they stand out on the home cards and goals. */
+const PREREQS = {
+  sub: [['add', 2]], multiply: [['add', 3]], times: [['multiply', 3]], divide: [['multiply', 6]],
+  fractions: [['divide', 3]], factors: [['times', 3]], area: [['multiply', 4]], chance: [['multiply', 6]],
+  order: [['multiply', 6]], missing: [['add', 2]], missimp: [['order', 5]], squares: [['multiply', 8]], powers: [['multiply', 8]],
+  negatives: [['sub', 3]], round: [['place', 3]], roman: [['place', 2]], words: [['add', 2]], bonds: [], place: [],
+};
+function prereqGap(k) {
+  if (state.mastered[k] || state.levels[k] > 2) return null;  // already well under way: no nagging
+  for (const [pre, lvl] of PREREQS[k] || []) if (SKILLS[pre] && !state.mastered[pre] && state.levels[pre] < lvl) return { pre, lvl };
+  return null;
+}
+const prereqText = g => `Get ready first: ${SKILLS[g.pre].name.replace(/\u00AD/g, '')} to level ${g.lvl}`;
+function practiceNext() {
+  const out = new Map(), waiting = {}, plain = k => SKILLS[k].name.replace(/\u00AD/g, '');
+  // groundwork first: a ready topic that other topics are waiting on
+  for (const k of ORDER) { const g = prereqGap(k); if (g) (waiting[g.pre] = waiting[g.pre] || []).push(plain(k)); }
+  for (const [pre, names] of Object.entries(waiting).sort((x, y) => y[1].length - x[1].length)) {
+    if (!prereqGap(pre) && out.size < 3) out.set(pre, `gets ${names.length > 2 ? `${names.slice(0, 2).join(', ')} and more` : names.join(' and ')} ready`);
+  }
+  for (const x of suggestions()) if (out.size < 5 && !out.has(x.k) && !prereqGap(x.k)) out.set(x.k, x.why);
+  const counts = ORDER.map(k => state.done[k] || 0).filter(n => n > 0).sort((a, b) => a - b), median = counts[Math.floor(counts.length / 2)] || 0;
+  const low = ORDER.filter(k => !out.has(k) && !prereqGap(k) && !state.mastered[k] && (state.done[k] || 0) < median / 2)
+    .sort((a, b) => (state.done[a] || 0) - (state.done[b] || 0));
+  for (const k of low) { if (out.size >= 5) break; const n = state.done[k] || 0; out.set(k, n ? `only ${n} problem${n === 1 ? '' : 's'} so far` : 'not tried yet'); }
+  return out;
+}
 function suggestBox() {
   const list = suggestions();
   if (!list.length) return state.sessions.length ? `<section class="suggest"><h2>Suggested next</h2><p class="note">Everything is fresh. Nothing is slipping right now.</p></section>` : '';
@@ -1488,23 +1521,45 @@ function renderHome() {
   ${inPractice() ? `<p class="practice-note">Practice mode: these rounds use ${esc(childName() || 'the main player')}'s levels, but nothing is saved.</p>` : ''}
   ${childName() ? '' : nameForm("Who's practicing?", 'Start')}
   ${suggestBox()}
+  ${(() => { renderHome.next = practiceNext(); return ''; })()}
   <section>
-    <div class="goal-head">
-      <div class="goal-pick"><label for="goal-skill">Goal</label><select id="goal-skill" class="pick">${GROUPS.map(g => `<optgroup label="${g.title}">${g.keys.map(k => `<option value="${k}" ${k === gk ? 'selected' : ''}>${SKILLS[k].name}</option>`).join('')}</optgroup>`).join('')}</select></div>
-      <span class="count">${goalDone()} / ${target}</span>
-    </div>
-    <div class="tally" role="img" aria-label="${goalDone()} of ${target} ${SKILLS[gk].name} problems done">${tally}</div>
-    ${goalMet() ? `<p class="meta">Goal reached! ${SKILLS[gk].name} will keep coming up in mixed practice. Pick a new goal, or start a new ${target} on the grown-ups page.</p>` : ''}
-  </section>
-  <section>
-    <h2>What shall we practice?</h2>
     ${weakChip()}
     ${GROUPS.map(g => `<div class="group"><h3>${g.title}${g.note ? ` <small>${g.note}</small>` : ''}</h3>
-    <div class="chips">${g.keys.map(k => { const chip = `<div class="chip-wrap"><button class="solo-btn" data-act="solo" data-k="${k}" aria-label="Practice only ${SKILLS[k].name}" title="Practice only ${SKILLS[k].name}">▶</button><button class="chip" data-act="chip" data-k="${k}" aria-pressed="${!!state.on[k]}"><strong>${SKILLS[k].name}${KHAN2.has(k) ? ' <b class="k2" title="Khan Academy 2nd grade">2nd</b>' : ''}</strong><small>Level ${state.levels[k]} · ${esc(SKILLS[k].levels[state.levels[k] - 1])}</small>${levelBar(k)}</button></div>`; return k === 'words' ? `<div class="chip-stack">${storyThemeMenu()}${chip}</div>` : k === 'times' ? `<div class="chip-stack tt-stack">${chip}${ttPicker()}</div>` : chip; }).join('')}${g.keys.includes('time') ? `<button class="chip free-chip" data-act="free-clock"><strong>Clock free play</strong><small>Wind a big clock and talk it over. No problems, no score.</small></button>` : ''}</div></div>`).join('')}
+    <div class="chips">${g.keys.map(k => { const chip = `<div class="chip-wrap${chipClass(k)}"><button class="solo-btn" data-act="solo" data-k="${k}" aria-label="Practice only ${SKILLS[k].name}" title="Practice only ${SKILLS[k].name}">▶</button><button class="chip" data-act="chip" data-k="${k}" aria-pressed="${!!state.on[k]}"><strong>${SKILLS[k].name}${KHAN2.has(k) ? ' <b class="k2" title="Khan Academy 2nd grade">2nd</b>' : ''}</strong><small>Level ${state.levels[k]} · ${esc(SKILLS[k].levels[state.levels[k] - 1])}</small>${levelBar(k)}${cardHint(k)}</button></div>`; return k === 'words' ? `<div class="chip-stack">${storyThemeMenu()}${chip}</div>` : k === 'times' ? `<div class="chip-stack tt-stack">${chip}${ttPicker()}</div>` : chip; }).join('')}${g.keys.includes('time') ? `<button class="chip free-chip" data-act="free-clock"><strong>Clock free play</strong><small>Wind a big clock and talk it over. No problems, no score.</small></button>` : ''}</div></div>`).join('')}
   </section>
   <button class="start" data-act="start">Start ${state.perSession} problems</button>
   <div class="row-btns round-size"><span>Problems in a batch</span><div class="seg">${ROUND_SIZES.map(n => `<button data-act="per" data-n="${n}" aria-pressed="${state.perSession === n}">${n}</button>`).join('')}</div></div>
+  <button class="goals-btn" data-act="goals"><span class="gb-label">Goals &amp; progress</span><span class="gb-cur">${SKILLS[gk].name}: ${goalDone()} of ${target}${goalMet() ? ' ★' : ''}</span><span class="gl-bar"><i style="width:${Math.round(done / target * 100)}%"></i></span><span class="gb-more">See every topic side by side →</span></button>
   <p class="meta">${todayCount ? `${todayCount} problems so far today. ` : ''}${state.total} problems solved since the start.</p>`;
+}
+
+// the practice-next and get-ready notes on a topic card (and goals row)
+function cardHint(k) {
+  const g = prereqGap(k), why = (renderHome.next || new Map()).get(k);
+  if (g) return `<span class="hint-pre">${esc(prereqText(g))}</span>`;
+  if (why) return `<span class="hint-next">Practice next · ${esc(why)}</span>`;
+  return '';
+}
+const chipClass = k => prereqGap(k) ? ' wait' : (renderHome.next || new Map()).has(k) ? ' next' : '';
+/* ---------- goals & progress: every topic's goal tally and level side by side ---------- */
+const goalCount = k => Math.max(0, (state.done[k] || 0) - (state.goalBase[k] || 0));
+function renderGoals() {
+  const target = state.goal.target, gk = goalSkill();
+  renderHome.next = practiceNext();
+  const row = k => {
+    const n = goalCount(k), met = n >= target, L = state.levels[k], max = SKILLS[k].levels.length, lp = state.mastered[k] ? 1 : (L - 1 + levelPct(k)) / max;
+    return `<button class="gl-row${chipClass(k)}${k === gk ? ' cur' : ''}${met ? ' met' : ''}${n === 0 ? ' none' : ''}" data-act="goal-set" data-k="${k}" aria-label="${SKILLS[k].name}: ${Math.min(n, target)} of ${target} done, level ${L} of ${max}">
+      <span class="gl-name">${SKILLS[k].name}${k === gk ? ' <b class="gl-tag">Goal</b>' : ''}${cardHint(k)}</span>
+      <span class="gl-bars"><span class="gl-bar"><i style="width:${Math.round(Math.min(1, n / target) * 100)}%"></i></span><span class="gl-lvl"><i style="width:${Math.round(lp * 100)}%"></i></span></span>
+      <span class="gl-num">${met ? '★ ' : ''}${Math.min(n, target)}/${target}<small>${state.mastered[k] ? 'Mastered' : `Level ${L} of ${max}`}</small></span></button>`;
+  };
+  return `<header class="top"><h1>Goals &amp; progress</h1><div class="top-right"><button class="link" data-act="home">Home</button></div></header>
+  <section class="goals">
+    <p class="note">The thick bar is the goal: problems done toward ${target}. The thin bar is how far through the topic's levels ${esc(childName() || 'your child')} has climbed. Tap a topic to make it the goal on the home screen.</p>
+    <div class="row-btns"><span>Goal size</span><div class="seg">${GOAL_SIZES.map(n => `<button data-act="goal-size" data-n="${n}" aria-pressed="${target === n}">${n}</button>`).join('')}</div></div>
+    ${GROUPS.map(g => `<div class="gl-group"><h3>${g.title}</h3><div class="gl-list">${g.keys.map(row).join('')}</div></div>`).join('')}
+  </section>
+  <button class="link" data-act="home" style="align-self:flex-start">Back home</button>`;
 }
 
 function renderPlay() {
@@ -1840,7 +1895,7 @@ function renderSync() {
 }
 
 function render(shake) {
-  app.innerHTML = screen === 'clock' ? renderClockPlay() : screen === 'play' ? renderPlay() : screen === 'done' ? renderDone() : screen === 'parent' ? renderParent() : renderHome();
+  app.innerHTML = screen === 'goals' ? renderGoals() : screen === 'clock' ? renderClockPlay() : screen === 'play' ? renderPlay() : screen === 'done' ? renderDone() : screen === 'parent' ? renderParent() : renderHome();
   if (shake) { const el = document.querySelector('.choices'); el && el.classList.add('shake'); }
   if (screen === 'play' && sess.probs[sess.i].done) document.getElementById('next')?.focus();
   if (screen === 'play') bindSetClock();
@@ -1856,6 +1911,8 @@ app.addEventListener('click', e => {
   else if (act === 'catchup') { const only = b.dataset.k.split(',').filter(k => SKILLS[k]); if (only.length) startSession(only); }
   else if (act === 'pick') answer(+b.dataset.i);
   else if (act === 'tt') startDrill(+b.dataset.n);
+  else if (act === 'goals') { screen = 'goals'; render(); window.scrollTo(0, 0); }
+  else if (act === 'goal-set') { state.goal.skill = b.dataset.k; save(); render(); }
   else if (act === 'smp-op') smpOp(+b.dataset.id);
   else if (act === 'smp-val') smpVal(+b.dataset.i);
   else if (act === 'helped') { sess.probs[sess.i].helped = b.checked; }

@@ -638,3 +638,44 @@ button.smp-op:hover { background: rgba(255,255,255,.14); }
 .tt-btn.star { border-color: var(--yellow); }
 .tt-btn.star small { color: var(--yellow); font-size: .85rem; }
 @media (max-width: 420px) { .tt-stack { grid-column: auto; } }
+
+/* long topic names (Multiplication) wrap instead of running under the ▶ */
+.chip strong { hyphens: manual; -webkit-hyphens: manual; }
+
+/* goals: a button at the bottom of home, and a screen with every topic side by side */
+.goals-btn { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; align-items: center; text-align: left; padding: 12px 16px; border: 2px solid rgba(238,236,227,.3); border-radius: 14px 10px 16px 9px; background: rgba(255,255,255,.03); }
+.goals-btn:hover { border-color: var(--orange); }
+.gb-label { font-size: .85rem; font-weight: 700; color: var(--chalk-dim); letter-spacing: .05em; text-transform: uppercase; }
+.gb-cur { font-weight: 700; color: var(--orange); justify-self: end; }
+.goals-btn .gl-bar { grid-column: 1 / -1; }
+.gb-more { grid-column: 1 / -1; font-size: .85rem; color: var(--chalk-dim); }
+.gl-group { display: flex; flex-direction: column; gap: 6px; }
+.gl-group h3 { margin: 8px 0 0; }
+.gl-list { display: flex; flex-direction: column; gap: 6px; }
+.gl-row { display: grid; grid-template-columns: minmax(110px, 30%) 1fr auto; gap: 12px; align-items: center; text-align: left; padding: 8px 12px; border: 2px solid rgba(238,236,227,.15); border-radius: 12px; background: rgba(255,255,255,.02); }
+.gl-row:hover { border-color: rgba(238,236,227,.45); }
+.gl-row.cur { border-color: var(--orange); background: rgba(245,180,126,.08); }
+.gl-row.none { opacity: .6; }
+.gl-name { font-weight: 700; }
+.gl-tag { font-size: .65rem; color: var(--board); background: var(--orange); border-radius: 999px; padding: 1px 6px; vertical-align: .15em; }
+.gl-bars { display: flex; flex-direction: column; gap: 4px; }
+.gl-bar { display: block; height: 14px; border-radius: 999px; background: rgba(238,236,227,.1); overflow: hidden; }
+.gl-bar i { display: block; height: 100%; background: var(--orange); border-radius: 999px; }
+.gl-row.met .gl-bar i { background: var(--yellow); }
+.gl-lvl { display: block; height: 5px; border-radius: 999px; background: rgba(238,236,227,.1); overflow: hidden; }
+.gl-lvl i { display: block; height: 100%; background: var(--green); }
+.gl-num { font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; display: flex; flex-direction: column; line-height: 1.15; }
+.gl-row.met .gl-num { color: var(--yellow); }
+.gl-num small { font-weight: 400; font-size: .75rem; color: var(--chalk-dim); }
+@media (max-width: 480px) { .gl-row { grid-template-columns: 1fr auto; } .gl-bars { grid-column: 1 / -1; grid-row: 2; } }
+
+/* practice next (orange glow + note) and get ready first (dimmed + note) on cards and goal rows */
+.chip-wrap.next .chip { border-color: var(--orange); border-style: dashed; box-shadow: 0 0 0 3px rgba(245,180,126,.15); }
+.chip-wrap.wait .chip { opacity: .62; }
+.hint-next, .hint-pre { display: block; font-size: .72rem; font-weight: 700; line-height: 1.25; margin-top: 4px; }
+.hint-next { color: var(--orange); }
+.hint-pre { color: var(--blue); }
+.hint-pre::before { content: "↳ "; }
+.gl-row.next { border-color: var(--orange); border-style: dashed; }
+.gl-row.wait { opacity: .7; }
+.gl-name .hint-next, .gl-name .hint-pre { font-weight: 600; }
