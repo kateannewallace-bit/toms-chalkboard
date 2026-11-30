@@ -36,7 +36,8 @@ const SKILLS = {
   words:    { name: 'Story problems',  levels: ['Adding and taking away to 20', 'Two-digit stories', 'Groups and rows', 'Two steps and sharing'] },
   times:    { name: 'Times tables',    levels: ['×1, ×2, ×5, ×10', '×3 and ×4', 'Up to 10 × 10', 'Up to 12 × 12', 'Bigger facts (×11 to ×25)', 'Two-digit × one-digit (23 × 4)'] },
   missing:  { name: 'Mystery number',  levels: ['☐ + 3 = 7', 'Mystery number to 20', '☐ × 4 = 20', 'Two steps: 2 × ☐ + 1 = 9', 'Letters for numbers (n + 7 = 15)'] },
-  order:    { name: 'Order of operations', levels: ['Left to right (9 − 4 + 2)', 'Times before plus (3 + 4 × 2)', '× and ÷ before + and −', 'Parentheses first ((3 + 4) × 2)', 'Which part comes first?', '× and ÷ go left to right (12 ÷ 3 × 2)', 'Three steps (2 × 3 + 4 × 5)', 'Squares come early (2 + 3²)', 'Where do the parentheses go?', 'Letters and the order (2 × a + b)', 'Undo it: 2 × ☐ + 1 = 9', 'Undo it with letters (3 × (n + 2) = 15)'] },
+  missimp:  { name: 'Mystery number: simplify', levels: ['Work it out first: ☐ = 3 + 4 × 2', 'Simplify, then find it: ☐ + 2 × 3 = 20', 'Squares too: ☐ + 3² = 15', 'Both sides: 2 × 3 + ☐ = 4² + 1', 'Parentheses: (8 − 3) × 2 + ☐ = 17', 'Undo two steps: 3 × ☐ + 2 = 4 × 5', 'Simplify, then undo: 2 × ☐ + 3² = 21', 'Undo through parentheses: 3 × (☐ + 2) = 15', 'With letters: 2 × n + 4² = 30', 'Negatives: ☐ = −2 × 3 + 10', 'Negative × negative: ☐ = (−3) × (−4) − 5', 'Find it with negatives: ☐ + (−2) × 3 = 4', 'Undo with negatives: (−2) × ☐ + 3 = −7'] },
+  order:    { name: 'Order of operations', levels: ['Left to right (9 − 4 + 2)', 'Times before plus (3 + 4 × 2)', '× and ÷ before + and −', 'Parentheses first ((3 + 4) × 2)', 'Which part comes first?', '× and ÷ go left to right (12 ÷ 3 × 2)', 'Three steps (2 × 3 + 4 × 5)', 'Squares come early (2 + 3²)', 'Where do the parentheses go?', 'Letters and the order (2 × a + b)', 'Undo it: 2 × ☐ + 1 = 9', 'Undo it with letters (3 × (n + 2) = 15)', 'Times a negative (3 × (−2))', 'Negative times negative: the pattern', 'Which sign? (× with negatives)', 'Dividing with negatives (−12 ÷ 3)', 'Negatives in the order (−2 × 3 + 10)'] },
   thinking: { name: 'Thinking problems', levels: ['Part and whole (to 10)', 'Find the missing part (to 20)', 'Which picture matches the story?', 'Comparing bars (to 50)', 'The balance scale', 'Letters for numbers (if a = 5)', 'Why does it work?', 'Two-step bar models', 'Balance with two mystery boxes', 'Equal-parts bars (× and ÷)', 'Two letters (a and b)', 'Three-part bars (to 100)'] },
   logic:    { name: 'Logic & puzzles', levels: ['Odd one out', 'Odd one out: trickier rules', 'True or false?', 'True or false: both sides', 'Compare sums: >, < or =', 'What is the rule?', "I'm thinking of a number", 'Sorting circles', 'Find the two numbers', 'Number pyramids', 'Shape puzzles'] },
   bonds:    { name: 'Number bonds', levels: ['Number bonds to 10', 'Number bonds to 20', 'Make 10 to add (8 + 5)', 'Subtract from 10 (13 − 8)', 'Bonds with tens (to 100)', 'Break apart to add (34 + 25)', 'Bridge to the next ten (47 + 8)', 'Unit bars (3 times as many)'] },
@@ -57,7 +58,7 @@ const GROUPS = [
   { title: 'Adding & taking away', note: '', keys: ['add', 'sub', 'bonds', 'words'] },
   { title: 'Times & sharing', note: 'Multiplying, dividing, fractions', keys: ['arrays', 'times', 'divide', 'fractions', 'factors'] },
   { title: 'Measuring, time & data', note: '', keys: ['money', 'time', 'measure', 'area', 'graphs', 'shapes'] },
-  { title: 'The road to algebra', note: 'Order of operations leads into the mystery-number equations', keys: ['order', 'missing', 'squares', 'powers'] },
+  { title: 'The road to algebra', note: 'Order of operations leads into the mystery-number equations', keys: ['order', 'missing', 'missimp', 'squares', 'powers'] },
   { title: 'Puzzles & reasoning', note: '', keys: ['thinking', 'logic', 'chance'] },
 ];
 const KHAN2 = new Set(['add', 'sub', 'place', 'patterns', 'arrays', 'money', 'time', 'measure', 'graphs', 'shapes', 'words']);
@@ -71,8 +72,8 @@ const goalMet = () => goalDone() >= state.goal.target;
 
 function defaultState() {
   return {
-    levels: { add: 4, sub: 2, place: 2, patterns: 1, arrays: 2, money: 1, time: 1, measure: 1, graphs: 1, shapes: 1, words: 2, times: 4, missing: 1, thinking: 1, logic: 1, bonds: 3, order: 1, squares: 1, powers: 1, negatives: 1, divide: 1, fractions: 1, factors: 1, round: 1, area: 1, chance: 1, roman: 1 }, squaresV2: true, squaresV3: true, placeV2: true, quietDefault: true,
-    on: { add: true, sub: true, place: true, patterns: false, arrays: true, money: true, time: true, measure: false, graphs: false, shapes: false, words: true, times: true, missing: false, thinking: true, logic: true, bonds: true, order: true, squares: false, powers: true, negatives: false, divide: true, fractions: true, factors: false, round: false, area: false, chance: false, roman: false },
+    levels: { add: 4, sub: 2, place: 2, patterns: 1, arrays: 2, money: 1, time: 1, measure: 1, graphs: 1, shapes: 1, words: 2, times: 4, missing: 1, thinking: 1, logic: 1, bonds: 3, order: 1, squares: 1, powers: 1, negatives: 1, missimp: 1, divide: 1, fractions: 1, factors: 1, round: 1, area: 1, chance: 1, roman: 1 }, squaresV2: true, squaresV3: true, placeV2: true, quietDefault: true,
+    on: { add: true, sub: true, place: true, patterns: false, arrays: true, money: true, time: true, measure: false, graphs: false, shapes: false, words: true, times: true, missing: false, thinking: true, logic: true, bonds: true, order: true, squares: false, powers: true, negatives: false, missimp: true, divide: true, fractions: true, factors: false, round: false, area: false, chance: false, roman: false },
     rec: {}, slips: {}, sessions: [], log: [],
     cards: [], stretch: {}, mastered: {}, cleared: 0,
     worlds: { hunter: true, knights: true, pixies: true, tailypo: true, greek: true, egypt: true, shakespeare: true, nature: true }, seasonal: true,
@@ -1079,6 +1080,7 @@ const HANDS = {
   missing: 'Hide some stones under a bowl: "There are 9 in all and I can see 5. How many are hiding?"',
   logic: 'Play "I\'m thinking of a number" at dinner with three clues, then let your child give you the clues. Or sort the toy basket into two hoops and see what belongs in both.',
   bonds: 'Put 10 acorns in a bowl, hide some under a cup, and ask how many are hiding. Then try 20. Saying the pairs out loud (7 and 3, 6 and 4…) is the whole trick.',
+  missimp: 'Write an equation on paper, like ☐ + 2 × 3 = 20. Take turns circling the part to work out first, rewrite the line underneath, and keep going until the box is alone.',
   order: 'Play "do it, undo it": think of a number, times 2, add 3, and say the answer. Your child undoes it backwards (take away 3, then halve) to find your number. Then swap.',
   thinking: 'Make a balance from a coat hanger and two paper cups. Put in stones or beans and find what makes it level. Or cut ribbon into parts and wholes.',
   squares: 'Build squares from beeswax blocks: 1, then 4, then 9. Add one L-shaped layer of a new color each time.',
@@ -1093,7 +1095,7 @@ const HANDS = {
   roman: 'Look for Roman numerals on clock faces, old buildings, book chapters and film credits. Build them with sticks: I, V, X.',
 };
 
-const GEN = { add: genAdd, sub: genSub, place: genPlace, patterns: genPatterns, arrays: genArrays, money: genMoney, time: genTime, measure: genMeasure, graphs: genGraphs, shapes: genShapes, words: genWords, times: genTimes, missing: genMissing, squares: genSquares, negatives: genNegatives, divide: genDivide, fractions: genFractions, factors: genFactors, round: genRounding, area: genArea, chance: genChance, roman: genRoman, thinking: genThinking, logic: genLogic, bonds: genBonds, order: genOrder, powers: genPowers };
+const GEN = { add: genAdd, sub: genSub, place: genPlace, patterns: genPatterns, arrays: genArrays, money: genMoney, time: genTime, measure: genMeasure, graphs: genGraphs, shapes: genShapes, words: genWords, times: genTimes, missing: genMissing, missimp: genSimplify, squares: genSquares, negatives: genNegatives, divide: genDivide, fractions: genFractions, factors: genFactors, round: genRounding, area: genArea, chance: genChance, roman: genRoman, thinking: genThinking, logic: genLogic, bonds: genBonds, order: genOrder, powers: genPowers };
 
 function buildChoices(ans, distract, neg) {
   const seen = new Set([String(ans)]), out = [{ v: ans, ok: true }];
@@ -1134,7 +1136,7 @@ let screen = 'home', sess = null, lastChanges = [], confirmReset = false, confir
 const REVIEW_DAYS = [1, 3, 7, 14, 30];
 const DAY = 864e5;
 const startOfDay = () => new Date().setHours(0, 0, 0, 0);
-const UNLOCK_ORDER = ['add', 'sub', 'place', 'arrays', 'times', 'divide', 'words', 'money', 'time', 'patterns', 'measure', 'graphs', 'shapes', 'fractions', 'round', 'area', 'order', 'missing', 'thinking', 'logic', 'bonds', 'factors', 'squares', 'powers', 'chance', 'roman', 'negatives'];
+const UNLOCK_ORDER = ['add', 'sub', 'place', 'arrays', 'times', 'divide', 'words', 'money', 'time', 'patterns', 'measure', 'graphs', 'shapes', 'fractions', 'round', 'area', 'order', 'missing', 'missimp', 'thinking', 'logic', 'bonds', 'factors', 'squares', 'powers', 'chance', 'roman', 'negatives'];
 function readyToStretch(k) {
   const r = (state.rec[k] || []).slice(-6);
   return r.length >= 4 && r.filter(Boolean).length / r.length >= 0.75;
@@ -1469,7 +1471,7 @@ function renderHome() {
     <h2>What shall we practice?</h2>
     ${weakChip()}
     ${GROUPS.map(g => `<div class="group"><h3>${g.title}${g.note ? ` <small>${g.note}</small>` : ''}</h3>
-    <div class="chips">${g.keys.map(k => { const chip = `<div class="chip-wrap"><button class="solo-btn" data-act="solo" data-k="${k}" aria-label="Practice only ${SKILLS[k].name}" title="Practice only ${SKILLS[k].name}">▶</button><button class="chip" data-act="chip" data-k="${k}" aria-pressed="${!!state.on[k]}"><strong>${SKILLS[k].name}${KHAN2.has(k) ? ' <b class="k2" title="Khan Academy 2nd grade">2nd</b>' : ''}</strong><small>Level ${state.levels[k]} · ${esc(SKILLS[k].levels[state.levels[k] - 1])}</small>${levelBar(k)}</button></div>`; return k === 'words' ? `<div class="chip-stack">${storyThemeMenu()}${chip}</div>` : chip; }).join('')}</div></div>`).join('')}
+    <div class="chips">${g.keys.map(k => { const chip = `<div class="chip-wrap"><button class="solo-btn" data-act="solo" data-k="${k}" aria-label="Practice only ${SKILLS[k].name}" title="Practice only ${SKILLS[k].name}">▶</button><button class="chip" data-act="chip" data-k="${k}" aria-pressed="${!!state.on[k]}"><strong>${SKILLS[k].name}${KHAN2.has(k) ? ' <b class="k2" title="Khan Academy 2nd grade">2nd</b>' : ''}</strong><small>Level ${state.levels[k]} · ${esc(SKILLS[k].levels[state.levels[k] - 1])}</small>${levelBar(k)}</button></div>`; return k === 'words' ? `<div class="chip-stack">${storyThemeMenu()}${chip}</div>` : chip; }).join('')}${g.keys.includes('time') ? `<button class="chip free-chip" data-act="free-clock"><strong>Clock free play</strong><small>Wind a big clock and talk it over. No problems, no score.</small></button>` : ''}</div></div>`).join('')}
   </section>
   <button class="start" data-act="start">Start ${state.perSession} problems</button>
   <div class="row-btns round-size"><span>Problems in a batch</span><div class="seg">${ROUND_SIZES.map(n => `<button data-act="per" data-n="${n}" aria-pressed="${state.perSession === n}">${n}</button>`).join('')}</div></div>
@@ -1499,12 +1501,12 @@ function renderPlay() {
     <input type="checkbox" data-act="helped" ${p.helped ? 'checked' : ''}><span>I helped with this one</span></label>
   <div class="problem" id="problem">
     ${p.story ? `<p class="story">${esc(p.story)}</p>` : ''}
-    ${p.q ? `<div class="q ${p.qClass || ''}">${p.skill === 'order' && p.q.includes('−') ? flipHtml(p) : p.q}</div>` : ''}
+    ${p.q && p.interactive !== 'simplify' ? `<div class="q ${p.qClass || ''}">${p.skill === 'order' && !p.noFlip && p.q.includes('−') ? flipHtml(p) : p.q}</div>` : ''}
     ${p.visual || ''}
     ${p.ask ? `<div class="ask">${esc(p.ask)}</div>` : ''}
     ${p.demoFrom != null && (p.tries > 0 || p.done) ? '<button class="link" data-act="demo">Watch the hands wind up from the hour</button>' : ''}
   </div>
-  ${p.interactive === 'clock' ? setClockHtml(p) : p.interactive === 'gear' ? gearClockHtml(p) : typeable(p) ? keypadHtml(p) : `<div class="choices ${p.wordy ? 'wordy' : ''} ${p.pics ? 'pics' : ''}">${choices}</div>`}
+  ${p.interactive === 'simplify' ? simplifyHtml(p) : p.interactive === 'clock' ? setClockHtml(p) : p.interactive === 'gear' ? gearClockHtml(p) : typeable(p) ? keypadHtml(p) : `<div class="choices ${p.wordy ? 'wordy' : ''} ${p.pics ? 'pics' : ''}">${choices}</div>`}
   <div class="feedback">${fb}</div>
   ${p.done ? `<div class="next-row"><button class="start" data-act="next" id="next">${last ? 'See my stars' : 'Next'}</button></div>` : ''}
   <button class="link" data-act="home" style="align-self:flex-start">Stop and go home</button>`;
@@ -1751,10 +1753,11 @@ function renderSync() {
 }
 
 function render(shake) {
-  app.innerHTML = screen === 'play' ? renderPlay() : screen === 'done' ? renderDone() : screen === 'parent' ? renderParent() : renderHome();
+  app.innerHTML = screen === 'clock' ? renderClockPlay() : screen === 'play' ? renderPlay() : screen === 'done' ? renderDone() : screen === 'parent' ? renderParent() : renderHome();
   if (shake) { const el = document.querySelector('.choices'); el && el.classList.add('shake'); }
   if (screen === 'play' && sess.probs[sess.i].done) document.getElementById('next')?.focus();
   if (screen === 'play') bindSetClock();
+  if (screen === 'clock') bindFree();
 }
 
 app.addEventListener('click', e => {
@@ -1765,6 +1768,8 @@ app.addEventListener('click', e => {
   else if (act === 'solo') { if (SKILLS[b.dataset.k]) startSession([b.dataset.k], true); }
   else if (act === 'catchup') { const only = b.dataset.k.split(',').filter(k => SKILLS[k]); if (only.length) startSession(only); }
   else if (act === 'pick') answer(+b.dataset.i);
+  else if (act === 'smp-op') smpOp(+b.dataset.id);
+  else if (act === 'smp-val') smpVal(+b.dataset.i);
   else if (act === 'helped') { sess.probs[sess.i].helped = b.checked; }
   else if (act === 'flip') { toggleFlip(sess.probs[sess.i], +b.dataset.i); render(); }
   else if (act === 'key') keyIn(b.dataset.k);
@@ -1777,7 +1782,9 @@ app.addEventListener('click', e => {
   else if (act === 'print') printRound();
   else if (act === 'next') next();
   else if (act === 'say') { const p = sess.probs[sess.i]; say(p.speak || spoken(p.q || '')); }
-  else if (act === 'home') { if (screen === 'play' && sess) settleHelp(sess.probs[sess.i]); screen = 'home'; confirmReset = false; confirmWipe = false; wiped = false; confirmTopic = null; render(); }
+  else if (act === 'free-clock') { screen = 'clock'; render(); window.scrollTo(0, 0); }
+  else if (act.startsWith('free-')) freeAct(act);
+  else if (act === 'home') { if (screen === 'clock') freeHalt(); if (screen === 'play' && sess) settleHelp(sess.probs[sess.i]); screen = 'home'; confirmReset = false; confirmWipe = false; wiped = false; confirmTopic = null; render(); }
   else if (act === 'parent') { screen = 'parent'; render(); }
   else if (act === 'chip') { state.on[b.dataset.k] = !state.on[b.dataset.k]; save(); render(); }
   else if (act === 'lvl') { const k = b.dataset.k; state.levels[k] = Math.max(1, Math.min(SKILLS[k].levels.length, state.levels[k] + +b.dataset.d)); state.rec[k] = []; save(); render(); }

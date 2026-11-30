@@ -546,3 +546,55 @@ svg.groups, svg.area, svg.lineplot, svg.bagsvg { max-width: 100%; height: auto; 
 .chip-stack .chip-wrap { flex: 1; }
 .solo-btn { position: absolute; top: 6px; right: 6px; z-index: 1; width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--yellow); background: var(--board); color: var(--yellow); font-size: .8rem; line-height: 1; padding: 0 0 0 2px; display: grid; place-items: center; }
 .solo-btn:hover { background: rgba(243,215,122,.18); }
+
+/* clock free play */
+.free-chip { border-style: dashed; border-color: var(--orange); }
+.free-chip strong { color: var(--orange); }
+.free-clock { align-items: center; gap: 14px; }
+.free-clock .clock-wrap svg { width: min(460px, 92vw); height: auto; touch-action: none; cursor: grab; }
+.free-ctrls { display: grid; grid-template-columns: repeat(4, minmax(64px, 96px)); gap: 10px; }
+.free-hold { touch-action: none; user-select: none; -webkit-user-select: none; }
+.free-tip { text-align: center; margin: 0; }
+.free-digital { font-size: clamp(4.5rem, 22vw, 8rem); font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: .02em; }
+.fd-h { color: var(--orange); }
+.fd-c { color: var(--chalk-dim); }
+.fd-m { color: var(--blue); }
+.hour-bar { display: flex; align-items: center; gap: 10px; width: min(460px, 100%); font-weight: 700; font-variant-numeric: tabular-nums; }
+.hour-bar span:first-child { color: var(--orange); }
+.hour-bar span:last-child { color: var(--chalk-dim); }
+.hb-track { flex: 1; height: 16px; border: 2px solid rgba(238,236,227,.45); border-radius: 999px; overflow: hidden; }
+.hb-track i { display: block; height: 100%; background: var(--blue); border-radius: 999px; }
+.free-note { text-align: center; max-width: 30em; margin: 0; font-size: 1.1rem; min-height: 3em; }
+.free-more { justify-content: center; flex-wrap: wrap; }
+
+/* mystery number: simplify. Each family of signs has its own color (the order ladder's colors) */
+.smp-box { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
+.smp-work { display: flex; flex-direction: column; gap: 6px; }
+.smp-line { font-size: clamp(1.8rem, 7vw, 2.8rem); font-weight: 700; font-variant-numeric: tabular-nums; display: flex; flex-wrap: wrap; align-items: center; gap: .15em; line-height: 1.3; }
+.smp-line.old { font-size: clamp(1.1rem, 4vw, 1.5rem); color: var(--chalk-dim); font-weight: 600; }
+.smp-line.solved { color: var(--green); }
+.smp-eq { margin: 0 .25em; color: var(--chalk-dim); }
+.smp-op { font: inherit; font-weight: 700; line-height: 1; padding: .08em .22em; margin: 0 .12em; border-radius: 10px; border: 3px solid transparent; background: none; color: inherit; }
+button.smp-op { border-color: currentColor; background: rgba(255,255,255,.05); cursor: pointer; min-width: 1.3em; }
+button.smp-op:hover { background: rgba(255,255,255,.14); }
+.smp-op.f-add, .smp-key .f-add { color: var(--green); }
+.smp-op.f-mul, .smp-key .f-mul { color: var(--orange); }
+.smp-op.f-pow, .smp-key .f-pow { color: var(--yellow); }
+.smp-par, .smp-key .smp-par { color: var(--blue); }
+.smp-pow { display: inline-flex; align-items: flex-start; }
+.smp-sup { font-size: .55em; margin-top: -.25em; margin-left: .05em; }
+.smp-sup .smp-op { padding: .05em .25em; border-width: 2px; }
+.smp-op.picked { background: rgba(243,215,122,.2); border-color: var(--yellow); }
+.smp-op.hint { animation: smp-glow 1s ease-in-out infinite alternate; }
+@keyframes smp-glow { from { box-shadow: 0 0 0 0 rgba(243,215,122,0); } to { box-shadow: 0 0 0 6px rgba(243,215,122,.55); } }
+.smp-hl { border: 3px dashed var(--yellow); border-radius: 12px; padding: 0 .15em; background: rgba(243,215,122,.12); display: inline-flex; align-items: center; }
+.smp-hl1 { border-bottom: 4px solid var(--yellow); background: rgba(243,215,122,.12); border-radius: 6px; padding: 0 .1em; }
+.smp-ask { font-size: 1.15rem; margin: 0; }
+.smp-key { margin: 0; font-size: .9rem; color: var(--chalk-dim); }
+.smp-key span { font-weight: 700; }
+.smp-static .box { width: .8em; }
+
+/* order of operations: negative-number patterns */
+.ng-pattern { font-size: .7em; align-items: flex-start; }
+.ng-pattern .ng-ask { color: var(--yellow); }
+.smp-box .choices { align-self: stretch; }

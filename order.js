@@ -188,6 +188,7 @@ function placements(s) {
 function genOrder(L) {
   const base = { skill: 'order' };
   const tpls = ORDER_TPL[L];
+  if (L >= 13) return genOrderNeg(L);
   if (L >= 10) return orderLetters(L);
   for (let tries = 0; tries < 300; tries++) {
     const k = rand(0, tpls.length - 1), src = tpls[k](), st = orderSteps(src);
