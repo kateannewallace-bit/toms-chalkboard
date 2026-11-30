@@ -134,7 +134,7 @@ function genSimplify(L) {
     const p = { skill: 'missimp', interactive: 'simplify', letter, neg, fmt: neg ? signed : undefined, sides, lines: [start], ans: sol.ans, choices: [{ v: sol.ans, ok: true }],
       q: `<span class="smp-static">${esc(start).replace(/☐/g, BOX)}</span>`, ask: `Work it out one step at a time, then find the ${letter ? `value of ${letter}` : 'mystery number'}.`,
       speak: `${orderSay(start.replace(/☐/g, ' box '))}. What do you work out first? Tap the sign.`, explain: sol.lines.join('\n= ').replace(/\n= /g, '\n'),
-      stage: 'op', wrongTaps: 0, hint: null, nudge: '' };
+      stage: 'op', wrongTaps: 0, hint: null, nudge: '', rows: [], curNote: '', fresh: null };
     smpPrompt(p);
     return p;
   }
@@ -161,7 +161,7 @@ function smpOp(id) {
         : n.op === '×' ? [[a + b, 'added instead of multiplying']] : n.op === '+' ? [[a * b, 'multiplied instead of adding']]
         : n.op === '−' ? [[a + b, 'added instead of taking away']] : [[a * b, 'multiplied instead of dividing']];
       if (p.neg && v !== 0) traps.unshift([-v, 'got the sign wrong']);
-      p.pick = { node: n, side: o.side, kind: 'do', v };
+      p.pick = { node: n, side: o.side, kind: 'do', v, note: `${said} = ${smpNum(v, true)}` };
       p.ask2 = `What is ${said}?`;
       p.vals = shuffle(pickChoices(v, [...traps, [v + 1, 'counting slip'], [v - 1, 'counting slip'], [v + 10, 'off by ten']].filter(([w]) => (w >= 0 || p.neg) && Number.isInteger(w))));
       p.stage = 'val'; p.nudge = ''; p.wrongTaps = 0; p.hint = null;
@@ -179,7 +179,7 @@ function smpOp(id) {
     const u = smpUndo(p.sides);
     if (o.node === u.root) {
       const { k, other, v, boxLeft } = u, op = u.root.op, inv = SMP_UNDO[op];
-      p.pick = { node: u.root, kind: 'undo', v, u };
+      p.pick = { node: u.root, kind: 'undo', v, u, note: op === '−' && !boxLeft || op === '÷' && !boxLeft ? `undid ${op}` : `undid ${op} ${smpNum(k, false)} on both sides` };
       const N1 = v => smpNum(v, true), N2 = v => smpNum(v, false);
       p.ask2 = op === '−' && !boxLeft ? `${N1(k)} − ${p.letter || '☐'} = ${N2(other)}. What is ${N1(k)} − ${N2(other)}?` : op === '÷' && !boxLeft ? `What is ${N1(k)} ÷ ${N2(other)}?`
         : `Undo ${op} ${N2(k)} on both sides. What is ${N1(other)} ${inv} ${N2(k)}?`;
@@ -204,8 +204,13 @@ function smpVal(i) {
   if (!c || c.bad) return;
   if (!c.ok) { c.bad = true; smpSlip(p, c.tag || 'arithmetic slip', 'Not quite. Have another go.'); render(true); return; }
   const pk = p.pick;
-  if (pk.kind === 'do') p.sides[pk.side] = smpReplace(p.sides[pk.side], pk.node, { n: pk.v });
-  else { const u = pk.u; p.sides[u.b] = { ...u.inner, paren: false }; p.sides[1 - u.b] = { n: pk.v }; }
+  // keep this line on the board as a finished step, then write the next line under it
+  p.pick = null;
+  p.rows.push(smpRowHtml(p, true));
+  const fresh = { n: pk.v };
+  if (pk.kind === 'do') p.sides[pk.side] = smpReplace(p.sides[pk.side], pk.node, fresh);
+  else { const u = pk.u; p.sides[u.b] = { ...u.inner, paren: false }; p.sides[1 - u.b] = fresh; }
+  p.fresh = fresh; p.curNote = pk.note;
   p.lines.push(smpLine(p.sides, p.letter));
   p.pick = null; p.vals = null; p.stage = 'op'; p.nudge = ''; p.hint = null; p.wrongTaps = 0;
   const b = smpBoxSide(p.sides);
@@ -215,27 +220,32 @@ function smpVal(i) {
   if (!p.done && typeof autoSay === 'function' && state.voice === 'all') say(p.phase === 'simplify' ? 'What do you work out next?' : p.prompt);
 }
 
-function smpNodeHtml(p, n, ids, top = true) {
+// stat: a finished line (no buttons, no highlights except the number that step produced)
+function smpNodeHtml(p, n, ids, top = true, stat = false) {
   if (n.box) return p.letter ? VAR(p.letter) : BOX;
-  const pk = p.pick, undoHi = pk && pk.kind === 'undo';
-  if (smpIsNum(n)) return `<span class="smp-n${undoHi && (n === pk.u.root.l || n === pk.u.root.r) ? ' smp-hl1' : ''}">${smpNum(n.n, top)}</span>`;
+  const pk = stat ? null : p.pick, undoHi = pk && pk.kind === 'undo';
+  if (smpIsNum(n)) return `<span class="smp-n${undoHi && (n === pk.u.root.l || n === pk.u.root.r) ? ' smp-hl1' : ''}${n === p.fresh ? ' smp-new' : ''}">${smpNum(n.n, top)}</span>`;
   const id = ids.get(n), fam = SMP_FAM[n.op], picked = pk && pk.node === n;
   const sign = n.op === '²' ? '2' : n.op;
-  const btn = p.stage === 'op' && !p.done
+  const btn = !stat && p.stage === 'op' && !p.done
     ? `<button class="smp-op ${fam}${p.hint === id ? ' hint' : ''}" data-act="smp-op" data-id="${id}" aria-label="${SMP_WORD[n.op]}">${sign}</button>`
     : `<span class="smp-op ${fam}${picked ? ' picked' : ''}">${sign}</span>`;
-  let s = n.op === '²' ? `<span class="smp-pow">${smpNodeHtml(p, n.l, ids, false)}<span class="smp-sup">${btn}</span></span>` : `${smpNodeHtml(p, n.l, ids, top || !!n.paren)}${btn}${smpNodeHtml(p, n.r, ids, false)}`;
+  let s = n.op === '²' ? `<span class="smp-pow">${smpNodeHtml(p, n.l, ids, false, stat)}<span class="smp-sup">${btn}</span></span>` : `${smpNodeHtml(p, n.l, ids, top || !!n.paren, stat)}${btn}${smpNodeHtml(p, n.r, ids, false, stat)}`;
   if (picked && pk.kind === 'do') s = `<span class="smp-hl">${s}</span>`;
   return n.paren ? `<span class="smp-par">(</span>${s}<span class="smp-par">)</span>` : s;
 }
+// one line of the working: label, left side, =, right side, and what this step did
+function smpRowHtml(p, stat) {
+  const ids = new Map(smpOps(p.sides).map(o => [o.node, o.id])), undoHi = !stat && p.pick && p.pick.kind === 'undo';
+  const side = k => { const t = p.sides[k]; return undoHi && k !== p.pick.u.b ? `<span class="smp-n smp-hl1">${smpNum(t.n, true)}</span>` : smpNodeHtml(p, t, ids, true, stat); };
+  const n = p.rows.length, label = n === 0 ? 'Start' : p.done ? 'Answer' : `Step ${n}`;
+  return `<div class="smp-row ${stat ? 'old' : p.done ? 'cur solved' : 'cur'}"><span class="smp-lab">${label}</span><span class="smp-L">${side(0)}</span><span class="smp-eq">=</span><span class="smp-R">${side(1)}</span><span class="smp-note">${esc(p.curNote || (n === 0 ? 'the problem' : ''))}</span></div>`;
+}
 function simplifyHtml(p) {
-  const ids = new Map(smpOps(p.sides).map(o => [o.node, o.id])), undoHi = p.pick && p.pick.kind === 'undo';
-  const old = p.lines.slice(0, -1).map(l => `<div class="smp-line old">${esc(l)}</div>`).join('');
-  const otherHtml = side => { const t = p.sides[side]; return undoHi && side !== p.pick.u.b ? `<span class="smp-hl1">${smpNum(t.n, true)}</span>` : smpNodeHtml(p, t, ids); };
-  const cur = `<div class="smp-line cur${p.done ? ' solved' : ''}">${otherHtml(0)}<span class="smp-eq">=</span>${otherHtml(1)}</div>`;
+  const cur = smpRowHtml(p, false);
   let ask = '';
   if (!p.done && p.stage === 'op') ask = `<p class="smp-ask">${esc(p.prompt)}</p>`;
   if (!p.done && p.stage === 'val') ask = `<p class="smp-ask">${esc(p.ask2)}</p><div class="choices">${p.vals.map((c, i) => `<button class="choice ${c.bad ? 'no' : ''}" data-act="smp-val" data-i="${i}" ${c.bad ? 'disabled' : ''}><span class="key">${i + 1}</span>${smpNum(c.v, true)}</button>`).join('')}</div>`;
   const key = '<p class="smp-key"><span class="smp-par">( )</span> first · <span class="f-pow">x²</span> next · <span class="f-mul">× ÷</span> next · <span class="f-add">+ −</span> last</p>';
-  return `<div class="smp-box"><div class="smp-work">${old}${cur}</div>${ask}${p.done ? '' : key}</div>`;
+  return `<div class="smp-box"><div class="smp-work">${p.rows.join('')}${cur}</div>${ask}${p.done ? '' : key}</div>`;
 }

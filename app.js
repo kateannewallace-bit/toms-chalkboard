@@ -653,7 +653,8 @@ function handGeom(h, m, R) {
   const [hx, hy] = P(ha, R * 0.48), [mx, my] = P(ma, R - 22), [tx, ty] = P(ma, R - 4), [l1x, l1y] = P(ma - 0.09, R - 24), [l2x, l2y] = P(ma + 0.09, R - 24);
   return { hx, hy, mx, my, tip: `M${tx} ${ty}L${l1x} ${l1y}L${l2x} ${l2y}Z` };
 }
-function clockSvg(h, m, minuteRing, setId) {
+// hours: 'arabic' (1–12, the default), 'roman' (I–XII) or 'none' (a bare face with only tick marks)
+function clockSvg(h, m, minuteRing, setId, hours = 'arabic') {
   const c = CLOCK_C, R = clockR(minuteRing), P = (a, r) => [f1(c + Math.sin(a) * r), f1(c - Math.cos(a) * r)];
   let s = '';
   if (minuteRing) {
@@ -666,7 +667,7 @@ function clockSvg(h, m, minuteRing, setId) {
     s += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="ck-tick ${big ? 'big' : ''}"/>`;
   }
   let nums = '';
-  for (let n = 1; n <= 12; n++) { const [x, y] = P(n * Math.PI / 6, R - 32); nums += `<text x="${x}" y="${+y + 9}" text-anchor="middle" class="ck-num">${n}</text>`; }
+  if (hours !== 'none') for (let n = 1; n <= 12; n++) { const [x, y] = P(n * Math.PI / 6, R - (hours === 'roman' ? 34 : 32)); nums += `<text x="${x}" y="${+y + (hours === 'roman' ? 7 : 9)}" text-anchor="middle" class="ck-num${hours === 'roman' ? ' roman' : ''}">${hours === 'roman' ? toRoman(n) : n}</text>`; }
   if (h !== null) {
     const g = handGeom(h, m, R), id = k => setId ? ` id="ck-${k}"` : '';
     s += `<line${id('h')} x1="${c}" y1="${c}" x2="${g.hx}" y2="${g.hy}" class="ck-hour"/>`;
@@ -1783,7 +1784,7 @@ app.addEventListener('click', e => {
   else if (act === 'next') next();
   else if (act === 'say') { const p = sess.probs[sess.i]; say(p.speak || spoken(p.q || '')); }
   else if (act === 'free-clock') { screen = 'clock'; render(); window.scrollTo(0, 0); }
-  else if (act.startsWith('free-')) freeAct(act);
+  else if (act.startsWith('free-')) freeAct(act, b);
   else if (act === 'home') { if (screen === 'clock') freeHalt(); if (screen === 'play' && sess) settleHelp(sess.probs[sess.i]); screen = 'home'; confirmReset = false; confirmWipe = false; wiped = false; confirmTopic = null; render(); }
   else if (act === 'parent') { screen = 'parent'; render(); }
   else if (act === 'chip') { state.on[b.dataset.k] = !state.on[b.dataset.k]; save(); render(); }

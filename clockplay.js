@@ -7,6 +7,8 @@
 const free = { T: 5 * 60 + 40, hold: null, run: null, tween: null };
 const FREE_RATE = { slow: 4, fast: 30 };  // minutes per second while an arrow is held
 const freeNorm = T => ((Math.round(T) % 720) + 720) % 720;
+// face options, remembered between visits: minute numbers around the outside, and how the hours are written
+const freeFace = () => ({ ring: false, hours: 'arabic', ...(state.freeClock || {}) });
 
 function freeParts(T) {
   const t = ((Math.floor(T + 1e-6) % 720) + 720) % 720, h = tH(t), m = t % 60, nx = h % 12 + 1;
@@ -19,9 +21,14 @@ function freeParts(T) {
 function renderClockPlay() {
   const { h, m, nx, note } = freeParts(free.T), t = freeNorm(free.T);
   const arrow = (dir, rate, label, aria) => `<button class="key-btn free-hold" data-dir="${dir}" data-rate="${rate}" aria-label="${aria}">${label}</button>`;
+  const face = freeFace(), hb = (v, label) => `<button data-act="free-hours" data-v="${v}" aria-pressed="${face.hours === v}">${label}</button>`;
   return `<header class="top"><h1>Clock free play</h1><div class="top-right"><button class="link" data-act="home">Home</button></div></header>
   <section class="free-clock">
-    ${clockSvg(Math.floor(t / 60), t % 60, false, 'free')}
+    <div class="free-face-opts">
+      <label class="free-tick"><input type="checkbox" data-act="free-ring" ${face.ring ? 'checked' : ''}><span>Minute numbers (5, 10, 15…)</span></label>
+      <div class="row-btns"><span>Hour numbers</span><div class="seg">${hb('arabic', '1 2 3')}${hb('roman', 'I II III')}${hb('none', 'None')}</div></div>
+    </div>
+    ${clockSvg(Math.floor(t / 60), t % 60, face.ring, 'free', face.hours)}
     <div class="free-ctrls">${arrow(-1, 'fast', '◀◀', 'Wind back fast')}${arrow(-1, 'slow', '◀', 'Wind back slowly')}${arrow(1, 'slow', '▶', 'Wind forward slowly')}${arrow(1, 'fast', '▶▶', 'Wind forward fast')}</div>
     <p class="note free-tip">Hold an arrow to wind the clock. Tap it to move one minute. You can also drag the long hand.</p>
     <div class="free-digital" id="fd-big" aria-live="polite"><span class="fd-h" id="fd-h">${h}</span><span class="fd-c">:</span><span class="fd-m" id="fd-m">${pad2(m)}</span></div>
@@ -38,7 +45,7 @@ function renderClockPlay() {
 function freeUpdate() {
   const svg = document.querySelector('svg.set-clock');
   if (!svg) return;
-  drawClockT(svg, free.T, false);
+  drawClockT(svg, free.T, freeFace().ring);
   const { h, m, nx, note } = freeParts(free.T), set = (id, v) => { const el = document.getElementById(id); if (el && el.textContent !== v) el.textContent = v; };
   set('fd-h', String(h)); set('fd-m', pad2(m)); set('hb-a', `${h}:00`); set('hb-b', `${nx}:00`); set('fd-note', note);
   const fill = document.getElementById('hb-fill'); if (fill) fill.style.width = `${(((free.T % 60) + 60) % 60 / 60 * 100).toFixed(1)}%`;
@@ -65,7 +72,12 @@ function freeTween(from, to, ms, then) {
   };
   free.tween = { id: requestAnimationFrame(step) };
 }
-function freeAct(act) {
+function freeAct(act, b) {
+  if (act === 'free-ring' || act === 'free-hours') {
+    const face = freeFace();
+    if (act === 'free-ring') face.ring = !!b.checked; else face.hours = b.dataset.v;
+    state.freeClock = face; save(); freeHalt(); render(); return;
+  }
   if (act === 'free-run') {
     if (free.run) { freeHalt(); return; }
     freeHalt(); freeLoop('run', 2);

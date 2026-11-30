@@ -598,3 +598,27 @@ button.smp-op:hover { background: rgba(255,255,255,.14); }
 .ng-pattern { font-size: .7em; align-items: flex-start; }
 .ng-pattern .ng-ask { color: var(--yellow); }
 .smp-box .choices { align-self: stretch; }
+
+/* simplify: the working as a column of steps, lined up at the = sign */
+.smp-work { display: grid; grid-template-columns: auto auto auto auto 1fr; align-items: center; column-gap: 10px; row-gap: 6px; border-left: 4px solid rgba(238,236,227,.25); padding-left: 12px; max-width: 100%; }
+.smp-row { display: contents; }
+.smp-row > * { font-variant-numeric: tabular-nums; }
+.smp-lab { font-size: .8rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--chalk-dim); white-space: nowrap; }
+.smp-L { justify-self: end; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .12em; }
+.smp-R { justify-self: start; display: flex; flex-wrap: wrap; align-items: center; gap: .12em; }
+.smp-row .smp-L, .smp-row .smp-R, .smp-row .smp-eq { font-weight: 700; line-height: 1.3; }
+.smp-row.old .smp-L, .smp-row.old .smp-R, .smp-row.old .smp-eq { font-size: clamp(1.2rem, 4.5vw, 1.7rem); color: var(--chalk); opacity: .8; }
+.smp-row.cur .smp-L, .smp-row.cur .smp-R, .smp-row.cur .smp-eq { font-size: clamp(1.8rem, 7vw, 2.8rem); }
+.smp-row.cur .smp-lab { color: var(--yellow); }
+.smp-row.solved .smp-L, .smp-row.solved .smp-R { color: var(--green); }
+.smp-row .smp-eq { margin: 0; color: var(--chalk-dim); }
+.smp-note { font-size: .9rem; color: var(--chalk-dim); font-style: italic; }
+.smp-row.old .smp-op { border-width: 0; padding: 0 .12em; }
+.smp-new { color: var(--green); border-bottom: 3px solid var(--green); border-radius: 2px; }
+@media (max-width: 560px) { .smp-work { grid-template-columns: auto auto auto 1fr; } .smp-lab { display: none; } }
+
+/* clock free play: face options */
+.free-face-opts { display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center; justify-content: center; }
+.free-tick { display: flex; align-items: center; gap: 8px; font-weight: 600; cursor: pointer; }
+.free-tick input { width: 22px; height: 22px; accent-color: var(--blue); }
+.ck-num.roman { font-family: Georgia, "Times New Roman", serif; font-size: 22px; letter-spacing: -.02em; }
