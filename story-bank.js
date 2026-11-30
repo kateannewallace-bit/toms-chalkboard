@@ -373,6 +373,66 @@ const STORY_BANK = {
       ({ a, b, c: x }) => `${a} ants carried crumbs to the anthill, and ${b} more joined them. A hungry toad gobbled ${x}! How many ants are left?`,
     ],
   },
+  // Peter Pan and Neverland (J. M. Barrie, 1911): pirate battles, Tiger Lily's tribe, the Mermaids' Lagoon, fairies
+  pan: {
+    add: [
+      ({ a, b }, c) => `Captain Hook stood on the deck of the Jolly Roger, waving his cutlass and roaring orders. His pirates fired ${a} cannonballs at the Lost Boys' home under the ground, then loaded up and fired ${b} more! How many cannonballs did ${c.me} and Peter Pan have to dodge?`,
+      ({ a, b }) => `At the Mermaids' Lagoon, the mermaids combed their long golden hair on the rocks and giggled at Peter Pan. They blew him ${a} kisses in the morning and ${b} more at sunset, while Wendy rolled her eyes. How many kisses did the mermaids blow?`,
+      ({ a, b }, c) => `${c.me} paddled up the river to trade with Tiger Lily's tribe. The Indian braves gave ${a} eagle feathers for a shiny pirate compass, and the great Indian chief added ${b} more for a brass spyglass. How many feathers did ${c.me} get?`,
+      ({ a, b }) => `Peter Pan crowed like a rooster and flew at the pirates! He crossed swords with ${a} pirates on the deck of the Jolly Roger and ${b} more up in the rigging. How many pirates did he fight?`,
+      ({ a, b }) => `Tinker Bell jingled like a tiny bell and shook out ${a} pinches of fairy dust before the battle and ${b} more during it, so the Lost Boys could swoop down on the pirates. How many pinches of fairy dust?`,
+      ({ a, b }) => `At the great feast, Tiger Lily's father, the Indian chief, passed the peace pipe around the fire. ${a} braves took a turn, and then ${b} palefaces from the Lost Boys took a pretend puff, coughing and spluttering. How many took a turn with the peace pipe?`,
+      ({ a, b }) => `Smee polished ${a} pistols for Captain Hook in the morning and ${b} more after lunch, humming a sea shanty the whole time. How many pistols did Smee polish?`,
+    ],
+    sub: [
+      ({ a, b }, c) => `Captain Hook had ${a} pirates on the deck of the Jolly Roger, all waving cutlasses and pistols. Peter Pan and ${c.me} swooped down and knocked ${b} of them into the sea with a mighty splash! How many pirates are still on deck?`,
+      ({ a, b }) => `Tick-tock, tick-tock! The crocodile who once swallowed Captain Hook's hand chased ${a} pirates around Marooners' Rock. ${b} of them scrambled back into their rowboat just in time. How many pirates is the crocodile still chasing?`,
+      ({ a, b }) => `The mermaids had ${a} shining pearls in their secret grotto. They gave ${b} to Peter Pan, because they liked him best, and not a single one to Wendy. How many pearls do the mermaids have left?`,
+      ({ a, b }, c) => `${c.me} carried ${a} silver buttons from a pirate's coat to Tiger Lily's village, and traded ${b} of them to a brave for a bow and a quiver of arrows. How many buttons are left?`,
+      ({ a, b }) => `The pirates had ${a} barrels of gunpowder in the hold. In the great battle, Starkey and Smee used up ${b} barrels firing at the Lost Boys' tree. How many barrels are left?`,
+      ({ a, b }) => `Great Big Little Panther, the bravest of all the Indian braves, guarded the Lost Boys' home through the night with ${a} braves. At dawn, ${b} braves went off hunting. How many braves are still on guard?`,
+    ],
+    more: [
+      ({ a, b }) => `Captain Hook's crew has ${a} pirates, each with a cutlass between his teeth. Peter Pan's army of Lost Boys and fairies has ${b}. How many more pirates than Peter's army?`,
+      ({ a, b }, c) => `The boldest mermaid flipped her tail and winked at Peter Pan ${a} times, but she winked at ${c.me} only ${b} times. How many more winks did Peter get?`,
+      ({ a, b }) => `Tiger Lily's braves caught ${a} fish in the river with their spears. The Lost Boys, splashing and shouting, caught only ${b}. How many more fish did the braves catch?`,
+      ({ a, b }) => `The Indian chief wore a magnificent feather headdress with ${a} eagle feathers. Tiger Lily's headdress had ${b}. How many more feathers were in the chief's headdress?`,
+      ({ a, b }) => `Smee sharpened ${a} cutlasses for the big battle. The Lost Boys whittled ${b} wooden swords. How many more cutlasses than swords?`,
+    ],
+    need: [
+      ({ T, a }, c) => `Tiger Lily is tied up on Marooners' Rock, and the tide is rising! ${c.me} must row ${T} strokes to reach her. ${c.me} has rowed ${a}. How many more strokes before ${c.me} can cut the ropes?`,
+      ({ T, a }, c) => `Peter Pan says you need ${T} happy thoughts to fly all the way to Neverland, second star to the right and straight on till morning. ${c.me} has thought of ${a}. How many more happy thoughts?`,
+      ({ T, a }) => `The Lost Boys want ${T} arrows before they storm Captain Hook's ship. Their friends the Indian braves have helped them make ${a}. How many more arrows do they need?`,
+      ({ T, a }) => `Smee must polish ${T} gold buttons on Captain Hook's red velvet coat before supper, or Hook will be in a terrible temper. He has polished ${a}. How many more buttons?`,
+      ({ T, a }) => `Wendy promised to sew ${T} pockets for the Lost Boys before story time. She has sewn ${a}. How many more pockets must she sew?`,
+    ],
+    groups: [
+      ({ a, b }) => `${a} pirate rowboats came creeping across the lagoon at midnight, with ${b} pirates in each boat, pistols loaded and cutlasses drawn. How many pirates were coming?`,
+      ({ a, b }) => `${a} mermaids swam up to Peter Pan, and each one gave him ${b} seashells (and blew him a kiss). How many seashells did Peter get?`,
+      ({ a, b }) => `At the peace feast, Tiger Lily's tribe gave the Lost Boys and the other palefaces ${a} baskets of roasted corn, with ${b} ears of corn in each basket. How many ears of corn?`,
+      ({ a, b }, c) => `Peter Pan and ${c.me} sneaked into Hook's cabin and found ${a} treasure chests, each stuffed with ${b} gold doubloons. How many doubloons did they carry off?`,
+      ({ a, b }) => `${a} Indian braves danced around the fire, and each brave wore a headdress with ${b} feathers. How many feathers were dancing around the fire?`,
+    ],
+    share: [
+      ({ N, g }) => `After the great sea battle, Peter Pan shared ${N} gold doubloons from Hook's treasure chest equally among ${g} Lost Boys. How many doubloons did each Lost Boy get?`,
+      ({ N, g }) => `Wendy baked ${N} little cakes in the house under the ground and shared them equally among ${g} Lost Boys. How many cakes did each one get?`,
+      ({ N, g }) => `Tiger Lily gave ${N} arrows to ${g} Lost Boys, the same number for each, to thank them for saving her from the pirates. How many arrows did each Lost Boy get?`,
+      ({ N, g }) => `Peter Pan made ${N} captured pirates walk the plank in ${g} equal lines, while the crocodile waited below, ticking. How many pirates were in each line?`,
+      ({ N, g }) => `The Indian chief, Tiger Lily's father, handed out ${N} feathers equally to ${g} young braves who had fought bravely against the pirates. How many feathers did each brave get?`,
+    ],
+    groupsPlus: [
+      ({ a, b, c: x }) => `${a} pirate cannons each fired ${b} cannonballs at the Lost Boys' tree, and Captain Hook, in a terrible rage, threw ${x} more bombs himself. How many cannonballs and bombs?`,
+      ({ a, b, c: x }) => `${a} mermaids each tossed ${b} pearls up to Peter Pan, and the mermaid queen tossed ${x} more from her throne of coral. How many pearls did Peter catch?`,
+      ({ a, b, c: x }, c) => `${c.me} brought ${a} bundles of ${b} arrows to the chief's wigwam, plus ${x} loose arrows. How many arrows?`,
+      ({ a, b, c: x }) => `Tinker Bell led ${a} squadrons of fairies into battle, with ${b} fairies in each, plus ${x} fairies who were late because they overslept in a flower. How many fairies flew into battle?`,
+    ],
+    addSub: [
+      ({ a, b, c: x }) => `Captain Hook had ${a} pirates and hired ${b} more scoundrels in port. In the battle at the Lost Boys' tree, the Indian braves came charging out of the forest and captured ${x} of them. How many pirates are left?`,
+      ({ a, b, c: x }) => `The Lost Boys had ${a} pinecone bombs and made ${b} more. They threw ${x} at the pirates from the treetops. How many pinecone bombs are left?`,
+      ({ a, b, c: x }) => `Smee had ${a} pistols and found ${b} more in the ship's armory. He dropped ${x} overboard when he heard the crocodile go tick-tock behind him! How many pistols does Smee have now?`,
+      ({ a, b, c: x }) => `The mermaids had ${a} golden combs and found ${b} more in a shipwreck. They hid ${x} of them from Wendy, just to tease her. How many combs are not hidden?`,
+    ],
+  },
 };
 
 // Add the Spooky world (after the Tailypo) and merge the bank into every world.
@@ -381,6 +441,7 @@ const STORY_BANK = {
   for (const k of after) { saved[k] = WORLDS[k]; delete WORLDS[k]; }
   WORLDS.spooky = { name: () => 'Spooky things', t: {} };
   Object.assign(WORLDS, saved);
+  WORLDS.pan = { name: () => 'Peter Pan & Neverland', t: {} };
   const kinds = ['add', 'sub', 'more', 'need', 'groups', 'share', 'groupsPlus', 'addSub'];
   for (const [wid, w] of Object.entries(WORLDS)) {
     for (const kind of kinds) {

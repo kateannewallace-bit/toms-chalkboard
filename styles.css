@@ -625,3 +625,16 @@ button.smp-op:hover { background: rgba(255,255,255,.14); }
 
 .coin-arrow { font-size: 2rem; color: var(--chalk-dim); align-self: center; }
 .choices.pics .choice .coin-img { margin: 0 auto; }
+
+/* times tables: pick one table to drill */
+.tt-stack { grid-column: span 2; }
+.tt-pick { display: flex; flex-direction: column; gap: 6px; }
+.tt-pick > span { font-size: .8rem; color: var(--chalk-dim); font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+.tt-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+.tt-btn { display: flex; flex-direction: column; align-items: center; padding: 6px 0 4px; border: 2px solid rgba(238,236,227,.3); border-radius: 10px; background: rgba(255,255,255,.03); }
+.tt-btn b { font-size: 1.3rem; line-height: 1; }
+.tt-btn small { font-size: .7rem; color: var(--chalk-dim); }
+.tt-btn:hover { border-color: var(--yellow); }
+.tt-btn.star { border-color: var(--yellow); }
+.tt-btn.star small { color: var(--yellow); font-size: .85rem; }
+@media (max-width: 420px) { .tt-stack { grid-column: auto; } }

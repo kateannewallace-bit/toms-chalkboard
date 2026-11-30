@@ -76,7 +76,7 @@ function defaultState() {
     on: { add: true, sub: true, place: true, patterns: false, arrays: true, money: true, time: true, measure: false, graphs: false, shapes: false, words: true, times: true, missing: false, thinking: true, logic: true, bonds: true, order: true, squares: false, powers: true, negatives: false, missimp: true, divide: true, fractions: true, factors: false, round: false, area: false, chance: false, roman: false },
     rec: {}, slips: {}, sessions: [], log: [],
     cards: [], stretch: {}, mastered: {}, cleared: 0,
-    worlds: { hunter: true, knights: true, pixies: true, tailypo: true, greek: true, egypt: true, shakespeare: true, nature: true }, seasonal: true,
+    worlds: { hunter: true, knights: true, pixies: true, tailypo: true, greek: true, egypt: true, shakespeare: true, nature: true, pan: true }, seasonal: true,
     cast: {
       friends: 'Fu Dog, Cool Dracula, Kappa the friendly yokai, Anansi, Asclepius, the Tommyknocker, the Huspalim',
       villains: 'the Death Raccoon, Black Bigfoot, the Somalian Cave Witch, the gremlins, the Church Vampires',
@@ -364,14 +364,14 @@ function genTimes(L) {
     a = rand(13, 49); b = rand(3, 9);
     if (a % 10 === 0) a++;
     const t = Math.floor(a / 10), o = a % 10, ans = a * b;
-    return { skill: 'times', visual: column(a, b, '×'), speak: `${a} times ${b}`, ans,
+    return { skill: 'times', pad: true, visual: column(a, b, '×'), speak: `${a} times ${b}`, ans,
       distract: [[t * b * 10 + (o * b) % 10, 'forgot to carry'], [t * b * 10, 'only multiplied the tens'], [t * 10 + o * b, 'only multiplied the ones'], [ans + 10, 'off by ten'], [ans - 10, 'off by ten']],
       explain: `${t * 10} × ${b} = ${t * 10 * b} and ${o} × ${b} = ${o * b}. ${t * 10 * b} + ${o * b} = ${ans}` };
   }
   if (rng() < 0.5) [a, b] = [b, a];
   const ans = a * b;
   return {
-    skill: 'times', q: `${a} × ${b}`, speak: `${a} times ${b}`, ans,
+    skill: 'times', pad: true, q: `${a} × ${b}`, speak: `${a} times ${b}`, ans,
     distract: [[a + b, 'added instead of multiplied'], [a * (b + 1), 'next fact over'], [a * (b - 1), 'next fact over'], [(a + 1) * b, 'next fact over'], [ans + 10, 'off by ten']],
     explain: `${a} groups of ${b}: ${a} × ${b} = ${ans}`,
   };
@@ -1130,6 +1130,8 @@ function buildChoices(ans, distract, neg) {
   }
   return shuffle(out);
 }
+// the level from which each topic answers on the number pad (missing = never; money keeps choices because of the decimal point)
+const PAD_FROM = { add: 1, sub: 1, times: 1, divide: 1, bonds: 1, missing: 1, negatives: 1, words: 2, place: 3, patterns: 3, graphs: 3, measure: 3, area: 1, roman: 1, round: 2, chance: 2, fractions: 3, factors: 2, squares: 5, powers: 4, order: 6, time: 8 };
 // kind: 'current' (his level), 'easier' (review a level below), 'stretch' (next level up), 'again' (spaced review of a miss)
 function makeProblem(skill, level = state.levels[skill], seed = newSeed(), kind = 'current') {
   level = Math.max(1, Math.min(level, SKILLS[skill].levels.length));
@@ -1137,6 +1139,9 @@ function makeProblem(skill, level = state.levels[skill], seed = newSeed(), kind 
   try {
     const p = GEN[skill](level);
     p.level = level; p.seed = seed; p.kind = kind;
+    // a number pad instead of four choices: always for plain arithmetic, from a higher level for the rest.
+    // Only problems whose answer is one number get it; "which of these…" questions keep their choices.
+    if (p.pad == null && !p.choices && !p.interactive && level >= (PAD_FROM[skill] || 99)) p.pad = true;
     p.choices = p.choices ? shuffle(p.choices) : buildChoices(p.ans, p.distract, p.neg);
     if (p.sayChoices) p.speak = `${p.speak || ''} ${p.choices.map((c, i) => `Choice ${i + 1}: ${spoken(c.say || c.v)}.`).join(' ')}`.trim();
     else if (p.choices.every(c => c.say || (typeof c.v === 'string' && !/\d/.test(c.v)))) p.speak = `${p.speak || ''} ${listOr(p.choices.map(c => c.say || c.v))}?`.trim();
@@ -1216,7 +1221,7 @@ function missed(p, tag, nudge) {
   p.tries++;
   const key = `${p.skill}|${tag || 'other'}`;
   state.slips[key] = (state.slips[key] || 0) + 1;
-  if (p.tries >= 2) { p.done = true; p.revealed = true; record(p, false); }
+  if (p.tries >= (p.oneTry ? 1 : 2)) { p.done = true; p.revealed = true; record(p, false); }
   else { p.nudge = nudge; save(); }
 }
 function answer(idx) {
@@ -1228,7 +1233,8 @@ function answer(idx) {
   render(!c.ok && !p.done);
 }
 /* typing mode: numeric answers get a number pad instead of four choices */
-const typeable = p => state.answerMode === 'type' && typeof p.ans === 'number' && !(p.fmt === cents && p.ans >= 100);
+// times tables always use the number pad (p.pad); other topics follow the grown-ups setting
+const typeable = p => (state.answerMode === 'type' || p.pad) && typeof p.ans === 'number' && !(p.fmt === cents && p.ans >= 100);
 const unitOf = p => p.fmt ? p.fmt(p.ans).replace(/^[−$\d,.]+/, '') : '';
 function keyIn(k) {
   const p = sess.probs[sess.i];
@@ -1269,7 +1275,7 @@ const WEAK_CLEAR = 3;
 const weakKey = p => `${p.skill}|${p.level}|${p.sub || ''}`;
 const weakList = () => Object.entries(state.weak || {}).map(([key, w]) => ({ key, ...w })).filter(w => SKILLS[w.skill]);
 function noteWeak(p, first) {
-  if (p.kind === 'stretch') return;
+  if (p.kind === 'stretch' || p.kind === 'drill') return;
   state.weak = state.weak || {};
   const key = p.weakKey || weakKey(p), w = state.weak[key];
   if (!first) { state.weak[key] = { skill: p.skill, level: p.level, sub: p.sub || '', misses: (w ? w.misses : 0) + 1, streak: 0, last: Date.now() }; return; }
@@ -1290,7 +1296,8 @@ function record(p, first) {
   if (p.kind === 'current') state.rec[p.skill] = [...(state.rec[p.skill] || []), first].slice(-10);
   if (p.kind === 'stretch') state.stretch[p.skill] = [...(state.stretch[p.skill] || []), first].slice(-5);
   if (p.kind === 'again') reviewCard(p.card, first);
-  else if (!first && p.kind !== 'stretch') addCard(p);
+  else if (!first && p.kind !== 'stretch' && p.kind !== 'drill') addCard(p);
+  if (p.kind === 'drill' && !first) drillRepeat(p);
   save();
 }
 // A missed concept comes back tomorrow, then after 3, 7, 14 and 30 days while he keeps getting it right.
@@ -1318,6 +1325,7 @@ function settleHelp(p) {
   const first = p.tries === 0 && !p.revealed;
   state.helped = (state.helped || 0) + 1;
   if (!first) { save(); return; } // already counted as a miss
+  if (p.kind === 'drill') { drillRepeat(p); save(); return; } // a helped fact gets the same quick repeats as a miss
   if (p.kind !== 'stretch') {
     const key = p.weakKey || weakKey(p), w = state.weak[key];
     state.weak[key] = { skill: p.skill, level: p.level, sub: p.sub || '', misses: (w ? w.misses : 0) + 1, streak: 0, last: Date.now() };
@@ -1334,6 +1342,7 @@ function settleHelp(p) {
 function next() {
   settleHelp(sess.probs[sess.i]);
   if (sess.i < sess.probs.length - 1) { sess.i++; render(); autoSay(); return; }
+  if (sess.drill) drillFinish();
   const used = [...new Set(sess.probs.map(p => p.skill))];
   lastChanges = adjustLevels(used);
   state.sessions.unshift({ d: new Date().toISOString(), score: sess.results.filter(Boolean).length, n: sess.results.length, skills: used });
@@ -1491,7 +1500,7 @@ function renderHome() {
     <h2>What shall we practice?</h2>
     ${weakChip()}
     ${GROUPS.map(g => `<div class="group"><h3>${g.title}${g.note ? ` <small>${g.note}</small>` : ''}</h3>
-    <div class="chips">${g.keys.map(k => { const chip = `<div class="chip-wrap"><button class="solo-btn" data-act="solo" data-k="${k}" aria-label="Practice only ${SKILLS[k].name}" title="Practice only ${SKILLS[k].name}">▶</button><button class="chip" data-act="chip" data-k="${k}" aria-pressed="${!!state.on[k]}"><strong>${SKILLS[k].name}${KHAN2.has(k) ? ' <b class="k2" title="Khan Academy 2nd grade">2nd</b>' : ''}</strong><small>Level ${state.levels[k]} · ${esc(SKILLS[k].levels[state.levels[k] - 1])}</small>${levelBar(k)}</button></div>`; return k === 'words' ? `<div class="chip-stack">${storyThemeMenu()}${chip}</div>` : chip; }).join('')}${g.keys.includes('time') ? `<button class="chip free-chip" data-act="free-clock"><strong>Clock free play</strong><small>Wind a big clock and talk it over. No problems, no score.</small></button>` : ''}</div></div>`).join('')}
+    <div class="chips">${g.keys.map(k => { const chip = `<div class="chip-wrap"><button class="solo-btn" data-act="solo" data-k="${k}" aria-label="Practice only ${SKILLS[k].name}" title="Practice only ${SKILLS[k].name}">▶</button><button class="chip" data-act="chip" data-k="${k}" aria-pressed="${!!state.on[k]}"><strong>${SKILLS[k].name}${KHAN2.has(k) ? ' <b class="k2" title="Khan Academy 2nd grade">2nd</b>' : ''}</strong><small>Level ${state.levels[k]} · ${esc(SKILLS[k].levels[state.levels[k] - 1])}</small>${levelBar(k)}</button></div>`; return k === 'words' ? `<div class="chip-stack">${storyThemeMenu()}${chip}</div>` : k === 'times' ? `<div class="chip-stack tt-stack">${chip}${ttPicker()}</div>` : chip; }).join('')}${g.keys.includes('time') ? `<button class="chip free-chip" data-act="free-clock"><strong>Clock free play</strong><small>Wind a big clock and talk it over. No problems, no score.</small></button>` : ''}</div></div>`).join('')}
   </section>
   <button class="start" data-act="start">Start ${state.perSession} problems</button>
   <div class="row-btns round-size"><span>Problems in a batch</span><div class="seg">${ROUND_SIZES.map(n => `<button data-act="per" data-n="${n}" aria-pressed="${state.perSession === n}">${n}</button>`).join('')}</div></div>
@@ -1514,7 +1523,7 @@ function renderPlay() {
   return `
   <div class="play-top">
     <div class="ticks" aria-label="Problem ${sess.i + 1} of ${sess.probs.length}">${ticks}</div>
-    <span class="skill-label">${SKILLS[p.skill].name} · level ${p.level}${KIND_LABEL[p.kind] || ''}${p.world ? ` · ${esc(p.world)}` : ''}</span>
+    <span class="skill-label">${p.drillLabel || `${SKILLS[p.skill].name} · level ${p.level}${KIND_LABEL[p.kind] || ''}`}${p.world ? ` · ${esc(p.world)}` : ''}</span>
     ${canSpeak ? `<button class="say" data-act="say" aria-label="Read it out loud">${speakerIcon}</button>` : ''}
   </div>
   <label class="helped-box" title="For grown-ups: tick this if you helped. The problem will come back later as a weak spot.">
@@ -1689,6 +1698,7 @@ function renderDone() {
     </div>
   </div>
   ${roundNews()}
+  ${sess.drill ? drillDoneHtml() : ''}
   ${ups.length ? `<section><h2>Moving up</h2><ul class="ups">${ups.map(([k]) => `<li>${SKILLS[k].name}: now level ${state.levels[k]}, ${esc(SKILLS[k].levels[state.levels[k] - 1])}</li>`).join('')}</ul></section>` : ''}
   ${handsOn()}
   <div class="row-btns"><button class="start" data-act="start">Another ${state.perSession}</button><button class="ghost" data-act="home">Home</button></div>`;
@@ -1845,6 +1855,7 @@ app.addEventListener('click', e => {
   else if (act === 'solo') { if (SKILLS[b.dataset.k]) startSession([b.dataset.k], true); }
   else if (act === 'catchup') { const only = b.dataset.k.split(',').filter(k => SKILLS[k]); if (only.length) startSession(only); }
   else if (act === 'pick') answer(+b.dataset.i);
+  else if (act === 'tt') startDrill(+b.dataset.n);
   else if (act === 'smp-op') smpOp(+b.dataset.id);
   else if (act === 'smp-val') smpVal(+b.dataset.i);
   else if (act === 'helped') { sess.probs[sess.i].helped = b.checked; }
