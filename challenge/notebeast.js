@@ -64,7 +64,7 @@ function rbProblem(L) {
   }
 }
 // one pass: in, wait in the middle, out. Each level is a bit quicker, never quicker than about 55%.
-const RB_MS = { in: 2500, wait: 14000, out: 2500, scowl: 1100, fly: 900, aghast: 1300, slump: 5200, celebrate: 4200 };
+const RB_MS = { in: 2500, wait: 14000, out: 2500, fly: 900, aghast: 1300, slump: 5200, celebrate: 4200 };
 const rbLap = () => Math.max(.55, 1 - (rbLevel() - 1) * .07) * (RB_SPEEDS[rbStore.get('speed', 'normal')] || 1);
 
 let rb = null;
@@ -100,7 +100,6 @@ function rbFrame(now) {
   if (t >= 1) {
     if (rb.phase === 'in') rbSetPhase('wait');
     else if (rb.phase === 'wait') { rb.from = rb.x; rbSetPhase('out'); }
-    else if (rb.phase === 'scowl') { rb.mood = 'happy'; rbDraw(); rbSetPhase('wait'); }
     else if (rb.phase === 'out') {
       // he ran off without the right answer: lose horns (unless a wrong answer already cost them), and round again
       if (!rb.missed) { rbSay(pick(RB_SAY.off)); if (rbMiss()) { rb.raf = requestAnimationFrame(rbFrame); return; } }
@@ -160,7 +159,13 @@ function rbCheck() {
     // a wrong answer costs horns once per pass; after two wrong tries the answer shows on the sign
     if (!rb.missed) { rb.missed = true; if (rbMiss()) return; }
     if (rb.wrongs >= 2) rb.reveal = true;
-    rbSay(pick(RB_SAY.wrong)); rb.mood = 'scowl'; rbDraw(); rbRunner('stomping'); rbSetPhase('scowl');
+    // pause for a sign shake; remember where he was in his run (a second wrong answer mid-shake keeps the first spot)
+    // he scowls and shakes the sign but keeps moving, and his clock keeps running: wrong answers, however many and
+    // however quick, never stop him (an earlier version paused him, and repeated wrong answers froze him in place)
+    rbSay(pick(RB_SAY.wrong));
+    rb.mood = 'scowl'; rbDraw(); rbRunner('stomping');
+    clearTimeout(rb.scowlT);
+    rb.scowlT = setTimeout(() => { if (rb && rb.mood === 'scowl' && ['in', 'wait', 'out'].includes(rb.phase)) { rb.mood = 'happy'; rbDraw(); } }, 1100);
   }
 }
 function rbFinish(won) {
