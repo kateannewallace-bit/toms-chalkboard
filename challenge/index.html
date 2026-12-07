@@ -28,6 +28,11 @@
   .result { font-size: 1.3rem; }
   .result b { color: var(--yellow); }
   .stack { display: flex; flex-direction: column; gap: 18px; }
+  .trail { margin: 4px 0; padding-left: 1.4em; color: var(--green); font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+  .trail li.shown { color: var(--pink); }
+  .weak-head { grid-column: 1 / -1; margin: 10px 0 -4px; }
+  .weak-head small { display: block; text-transform: none; letter-spacing: 0; font-weight: 400; color: var(--chalk-dim); font-size: .9rem; margin-top: 2px; }
+  .problem .clock-wrap svg { width: min(360px, 82vw); height: auto; }
 </style>
 </head>
 <body>
@@ -144,6 +149,104 @@ function findPair() {
   }
 }
 
+// ---------- weak spots ----------
+// Taken from Tom's synced progress (Dec 2026). Each one is broken into steps: the first half of a
+// round walks through the steps, the second half asks the whole question on its own.
+const f1 = x => x.toFixed(1);
+const toRoman = n => [[100, 'C'], [90, 'XC'], [50, 'L'], [40, 'XL'], [10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']].reduce((s, [v, r]) => { while (n >= v) { s += r; n -= v; } return s; }, '');
+
+// the app's clock: thick short hour hand, long minute hand with a tip, optional ring of minute numbers
+function clockSvg(h, m, ring) {
+  const c = 160, R = ring ? 112 : 140, P = (a, r) => [f1(c + Math.sin(a) * r), f1(c - Math.cos(a) * r)];
+  let s = '';
+  if (ring) {
+    s += `<circle cx="${c}" cy="${c}" r="${R + 34}" class="ck-ring"/>`;
+    for (let k = 0; k < 12; k++) { const [x, y] = P(k * Math.PI / 6, R + 22); s += `<text x="${x}" y="${+y + 6}" text-anchor="middle" class="ck-minnum">${k * 5}</text>`; }
+  }
+  s += `<circle cx="${c}" cy="${c}" r="${R}" class="ck-face"/>`;
+  for (let i = 0; i < 60; i++) { const a = i * Math.PI / 30, big = i % 5 === 0, [x1, y1] = P(a, R - (big ? 13 : 6)), [x2, y2] = P(a, R - 2); s += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="ck-tick ${big ? 'big' : ''}"/>`; }
+  const ha = ((h % 12) + m / 60) * Math.PI / 6, ma = m * Math.PI / 30;
+  const [hx, hy] = P(ha, R * 0.48), [mx, my] = P(ma, R - 22), [tx, ty] = P(ma, R - 4), [l1x, l1y] = P(ma - 0.09, R - 24), [l2x, l2y] = P(ma + 0.09, R - 24);
+  s += `<line x1="${c}" y1="${c}" x2="${hx}" y2="${hy}" class="ck-hour"/><line x1="${c}" y1="${c}" x2="${mx}" y2="${my}" class="ck-min"/><path d="M${tx} ${ty}L${l1x} ${l1y}L${l2x} ${l2y}Z" class="ck-min-tip"/><circle cx="${c}" cy="${c}" r="9" class="ck-pin"/>`;
+  for (let n = 1; n <= 12; n++) { const [x, y] = P(n * Math.PI / 6, R - 32); s += `<text x="${x}" y="${+y + 9}" text-anchor="middle" class="ck-num">${n}</text>`; }
+  return `<div class="clock-wrap"><svg class="clock" viewBox="0 0 320 320" width="360" role="img" aria-label="clock">${s}</svg>
+    <div class="clock-key"><span><i class="k-hour"></i>Short hand: hour</span><span><i class="k-min"></i>Long hand: minutes</span></div></div>`;
+}
+
+// Reading the clock, mostly :40 to :55 (Tom reads 5:50 as 6:50)
+function weakClock(stepped) {
+  const h = rand(1, 12), m = Math.random() < 0.7 ? pick([40, 45, 50, 55]) : rand(1, 7) * 5;
+  const nx = h % 12 + 1, pv = (h + 10) % 12 + 1, mm = String(m).padStart(2, '0'), t = (hh, x) => `${hh}:${x}`;
+  const whole = { ask: 'What time is it?', choices: shuffle([
+    { v: t(h, mm), ok: true },
+    { v: t(nx, mm), ok: false, why: `the short hand hasn't reached ${nx} yet` },
+    { v: t(pv, mm), ok: false, why: `the short hand is already past ${h}` },
+    { v: t(h, String(m / 5).padStart(2, '0')), ok: false, why: `the long hand at the ${m / 5} means ${m} minutes (count by 5s)` },
+  ]) };
+  const explain = `The short hand is past ${h} but not at ${nx} yet, so it is still ${h}. The long hand at the ${m / 5} means ${m} minutes: ${h}:${mm}.` + (m >= 40 ? ` It's almost ${nx} o'clock, but not yet!` : '');
+  const visual = clockSvg(h, m, stepped);
+  if (!stepped) return { visual, steps: [whole], explain };
+  return { visual, explain, steps: [
+    { ask: `The short hand is between ${h} and ${nx}. Which hour is it still?`, choices: [{ v: h, ok: true }, { v: nx, ok: false, why: `it hasn't reached ${nx} yet` }], said: `still ${h}` },
+    { ask: `The long hand points at the ${m / 5}. How many minutes?`, ans: m, said: `${m} minutes` },
+    { ...whole, said: `${h}:${mm}` },
+  ] };
+}
+
+// Two-step mystery numbers: 2 × ☐ + 1 = 9
+function weakMystery(stepped) {
+  const a = rand(2, 5), x = rand(2, 9), mid = a * x, plus = Math.random() < 0.6, b = rand(1, plus ? 9 : Math.min(9, mid - 1)), c = plus ? mid + b : mid - b;
+  const q = `${a} × ${BOX} ${plus ? '+' : '−'} ${b} = ${c}`;
+  const explain = `Undo the last step first: ${c} ${plus ? '−' : '+'} ${b} = ${mid}. Then ${a} × ☐ = ${mid}, so ☐ = ${x}. Check: ${a} × ${x} ${plus ? '+' : '−'} ${b} = ${c}.`;
+  if (!stepped) return { q, explain, steps: [{ ask: 'What is ☐?', ans: x }] };
+  return { q, explain, steps: [
+    { ask: `Cover up the ${a} × ☐ part. Something ${plus ? '+' : '−'} ${b} = ${c}. What is the something?`, ans: mid, said: `${a} × ☐ = ${mid}` },
+    { ask: `${a} × ☐ = ${mid}. What is ☐?`, ans: x, said: `☐ = ${x}` },
+  ] };
+}
+
+// Parentheses first, with extra 15 − (6 − 2), the kind Tom misses
+function weakParens(stepped) {
+  const kind = Math.random() < 0.4 ? 3 : pick([0, 1, 2, 4]);
+  let q, inner, innerV, rest, ans, other, trap;
+  if (kind === 0) { const p = rand(1, 6), r = rand(1, 4), s = rand(2, 5); inner = `${p} + ${r}`; innerV = p + r; q = `(${inner}) × ${s}`; rest = `${innerV} × ${s}`; ans = innerV * s; other = `${r} × ${s}`; trap = p + r * s; }
+  else if (kind === 1) { const s = rand(2, 5), p = rand(1, 5), r = rand(1, 5); inner = `${p} + ${r}`; innerV = p + r; q = `${s} × (${inner})`; rest = `${s} × ${innerV}`; ans = s * innerV; other = `${s} × ${p}`; trap = s * p + r; }
+  else if (kind === 2) { const p = rand(5, 12), r = rand(1, p - 2), s = rand(2, 4); inner = `${p} − ${r}`; innerV = p - r; q = `(${inner}) × ${s}`; rest = `${innerV} × ${s}`; ans = innerV * s; other = `${r} × ${s}`; trap = p - r * s; }
+  else if (kind === 3) { const b = rand(4, 9), cc = rand(1, b - 1), a = rand(b + 2, 20); inner = `${b} − ${cc}`; innerV = b - cc; q = `${a} − (${inner})`; rest = `${a} − ${innerV}`; ans = a - innerV; other = `${a} − ${b}`; trap = a - b - cc; }
+  else { const s = rand(2, 5), tot = s * rand(2, 4), p = rand(1, tot - 1), r = tot - p; inner = `${p} + ${r}`; innerV = tot; q = `(${inner}) ÷ ${s}`; rest = `${tot} ÷ ${s}`; ans = tot / s; other = `${r} ÷ ${s}`; trap = null; }
+  const explain = `Parentheses first: ${inner} = ${innerV}. Then ${rest} = ${ans}.` + (trap != null && trap !== ans && trap >= 0 ? ` Without the parentheses you'd get ${trap}, a different answer.` : '');
+  if (!stepped) return { q, explain, steps: [{ ask: 'Work it out.', ans }] };
+  return { q, explain, steps: [
+    { ask: 'Which part do you do first?', choices: shuffle([{ v: inner, ok: true }, { v: other, ok: false, why: 'the parentheses go first' }]), said: `${inner} first` },
+    { ask: `${inner} = ?`, ans: innerV, said: `${inner} = ${innerV}` },
+    { ask: `So ${rest} = ?`, ans, said: `${rest} = ${ans}` },
+  ] };
+}
+
+// Roman numerals 40 to 100 (XL, L, XC, C)
+function weakRoman(stepped) {
+  let n;
+  if (stepped) { do { n = Math.random() < 0.5 ? pick([rand(40, 49), rand(90, 99)]) : rand(41, 99); } while (n % 10 === 0); }
+  else n = Math.random() < 0.5 ? pick([rand(40, 49), rand(90, 99)]) : rand(40, 100);
+  const tens = n - n % 10, ones = n % 10, R = toRoman(n), tR = toRoman(tens), oR = toRoman(ones);
+  const tHint = { 40: 'X before L: 10 less than 50', 90: 'X before C: 10 less than 100', 50: 'L is 50', 100: 'C is 100' }[tens] || `L is 50, plus ${(tens - 50) / 10} X`;
+  const oHint = ones === 4 ? 'I before V: 1 less than 5' : ones === 9 ? 'I before X: 1 less than 10' : '';
+  const explain = `${tR} = ${tens}${tens === 50 || tens === 100 ? '' : ` (${tHint})`}` + (ones ? `, and ${oR} = ${ones}${oHint ? ` (${oHint})` : ''}. Together: ${n}.` : `. So ${R} = ${n}.`);
+  if (!stepped) return { q: R, explain, steps: [{ ask: 'What number is this?', ans: n }] };
+  return { q: R, explain, steps: [
+    { ask: `First the tens part: what is ${tR}?`, ans: tens, said: `${tR} = ${tens}` },
+    { ask: `Then the ones part: what is ${oR}?`, ans: ones, said: `${oR} = ${ones}` },
+    { ask: `So what is ${R}?`, ans: n, said: `${R} = ${n}` },
+  ] };
+}
+
+const WEAK = {
+  clock:   { name: 'Reading the clock', note: 'Is it 5:50 or 6:50?', make: weakClock },
+  mystery: { name: 'Two-step mystery numbers', note: '2 × ☐ + 1 = 9', make: weakMystery },
+  parens:  { name: 'Parentheses first', note: '15 − (6 − 2)', make: weakParens },
+  roman:   { name: 'Roman numerals to 100', note: 'XL, L, XC, C', make: weakRoman },
+};
+
 // ---------- stations ----------
 const STATIONS = {
   roundfix: { name: 'Round and fix', note: '73 + 28 = 73 + 30 − 2', make: roundFix },
@@ -160,30 +263,51 @@ const MIXED = [() => carryAdd(pick([true, false])), borrowSub, threeDigit, round
 let view = 'home', sess = null, tick = null;
 const best = () => { try { return +localStorage.getItem(BEST_KEY) || 0; } catch (e) { return 0; } };
 
+// Every problem becomes a list of steps; most have one. Each step keeps its own tries and typing.
+function prep(p, tag) {
+  if (!p.steps) p.steps = [{ ask: p.ask, ans: p.ans, choices: p.choices, wordy: p.wordy }];
+  p.steps.forEach(s => Object.assign(s, { tries: 0, entry: '', wrong: [] }));
+  return Object.assign(p, { si: 0, missed: false, tag });
+}
+// Spaced review in small doses: the bigger sums Tom can already do come back twice a round
+const REVIEW = [() => carryAdd(true), () => carryAdd(false), borrowSub, threeDigit];
+
 function start(kind, key) {
-  let makers;
-  if (kind === 'test') makers = shuffle(TEST_OUT);
-  else if (kind === 'mixed') makers = Array.from({ length: 10 }, () => pick(MIXED));
-  else makers = Array.from({ length: 10 }, () => STATIONS[key].make);
-  sess = { kind, key, probs: makers.map(m => ({ ...m(), tries: 0, entry: '', wrong: [] })), i: 0, firstTry: 0, t0: Date.now() };
+  let probs;
+  if (kind === 'test') probs = shuffle(TEST_OUT).map(m => prep(m()));
+  else if (kind === 'mixed') probs = Array.from({ length: 10 }, () => prep(pick(MIXED)()));
+  else {
+    const make = kind === 'weak' ? i => WEAK[key].make(i < 5) : () => STATIONS[key].make();
+    probs = Array.from({ length: 10 }, (_, i) => i === 3 || i === 7 ? prep(pick(REVIEW)(), 'Review') : prep(make(i), kind === 'weak' ? (i < 5 ? 'Step by step' : 'On your own') : ''));
+  }
+  sess = { kind, key, probs, i: 0, firstTry: 0, t0: Date.now() };
   view = 'play';
   clearInterval(tick);
   if (kind === 'mixed') tick = setInterval(() => { const c = document.getElementById('clock'); if (c) c.textContent = fmtTime(Date.now() - sess.t0); }, 250);
   render();
 }
 const fmtTime = ms => { const s = Math.floor(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
-const label = () => sess.kind === 'test' ? 'Test-out round' : sess.kind === 'mixed' ? 'Beat your time' : STATIONS[sess.key].name;
+const label = () => sess.kind === 'test' ? 'Test-out round' : sess.kind === 'mixed' ? 'Beat your time' : sess.kind === 'weak' ? WEAK[sess.key].name : STATIONS[sess.key].name;
+const stepAns = s => s.choices ? s.choices.find(c => c.ok).v : s.ans;
 
 function answer(correct, choiceIdx) {
-  const p = sess.probs[sess.i];
-  if (p.done) return;
-  if (correct) { p.done = true; if (p.tries === 0) sess.firstTry++; p.praise = pick(['Yes!', 'Got it!', 'Exactly!', 'Nice thinking!', 'Right!']); }
+  const p = sess.probs[sess.i], s = p.steps[p.si];
+  if (p.done || s.done) return;
+  p.nudge = '';
+  if (correct) s.done = true;
   else {
-    p.tries++;
-    if (choiceIdx != null) p.wrong.push(choiceIdx);
-    if (p.tries >= 2) { p.done = true; p.revealed = true; }
-    else p.nudge = choiceIdx != null && p.choices[choiceIdx].why ? `Not quite: ${p.choices[choiceIdx].why}. Try again.` : 'Not quite. Try again.';
-    if (!p.revealed) p.entry = '';
+    s.tries++; p.missed = true;
+    if (choiceIdx != null) s.wrong.push(choiceIdx);
+    if (s.tries >= 2) { s.done = true; s.revealed = true; }
+    else { p.nudge = choiceIdx != null && s.choices[choiceIdx].why ? `Not quite: ${s.choices[choiceIdx].why}. Try again.` : 'Not quite. Try again.'; s.entry = ''; }
+  }
+  if (s.done) {
+    if (p.si < p.steps.length - 1) p.si++;
+    else {
+      p.done = true; p.revealed = !!s.revealed;
+      if (!p.missed) sess.firstTry++;
+      p.praise = p.missed ? 'You got there!' : pick(['Yes!', 'Got it!', 'Exactly!', 'Nice thinking!', 'Right!']);
+    }
   }
   render();
 }
@@ -204,48 +328,54 @@ function homeView() {
   <div class="proposal-note">
     <p><b>For Trevor:</b> a proposal, kept apart from the app. Tom's home screen doesn't link here, and nothing on this page touches his saved progress.</p>
     <p><b>The idea:</b> Tom is bored by easy sums, so let him prove he has a skill and skip ahead. Then practice the Khan 2nd-grade strategies as puzzles instead of fill-the-box drills.</p>
+    <p><b>Spaced review, not re-drilling:</b> every station round slips in two of the bigger sums (47 + 39, 52 − 27, 245 + 138), so they stay engraved a little at a time.</p>
     <p><b>Start with the test-out round.</b> If he gets 5 of 6 right the first time, he's ready for the harder stations below.</p>
   </div>
   <div class="stations">
     <button class="station big" data-act="test"><b>Test-out round</b><small>6 hard ones: 47 + 39, 73 + 28, 52 − 27, a missing digit, 245 + 138</small></button>
     ${Object.entries(STATIONS).map(([k, s]) => `<button class="station" data-act="station" data-k="${k}">${esc(s.name)}<small>${esc(s.note)} · 10 problems</small></button>`).join('')}
+    <h2 class="weak-head">Weak spots<small>From Tom's progress in the app (Dec 2026). The first 5 problems go step by step, the last 5 are on his own. Two review sums are mixed into every round.</small></h2>
+    ${Object.entries(WEAK).map(([k, s]) => `<button class="station" data-act="weak" data-k="${k}">${esc(s.name)}<small>${esc(s.note)} · 10 problems</small></button>`).join('')}
     <button class="station big" data-act="mixed"><b>Beat your time</b><small>10 mixed problems with a clock${b ? ` · best so far ${fmtTime(b)}` : ''} (a best time counts when 8 or more are right the first time)</small></button>
   </div>
   <a class="link" href="../">Back to Tom's Chalkboard</a>`;
 }
 
 function playView() {
-  const p = sess.probs[sess.i];
-  const ticks = sess.probs.map((x, j) => `<span class="${j < sess.i || (j === sess.i && p.done) ? (x.tries === 0 && x.done ? 'done' : 'miss') : j === sess.i ? 'now' : ''}"></span>`).join('');
+  const p = sess.probs[sess.i], s = p.steps[p.si];
+  const ticks = sess.probs.map((x, j) => `<span class="${j < sess.i || (j === sess.i && p.done) ? (x.missed ? 'miss' : 'done') : j === sess.i ? 'now' : ''}"></span>`).join('');
   let fb = '';
   if (p.done && !p.revealed) fb = `<span class="big good">${esc(p.praise)}</span><span class="how">${esc(p.explain)}</span>`;
-  else if (p.revealed) fb = `<span class="big try">The answer is ${esc(p.choices ? p.choices.find(c => c.ok).v : p.ans)}.</span><span class="how">${esc(p.explain)}</span>`;
-  else if (p.tries) fb = `<span class="big try">${esc(p.nudge)}</span>`;
+  else if (p.revealed) fb = `<span class="big try">The answer is ${esc(stepAns(s))}.</span><span class="how">${esc(p.explain)}</span>`;
+  else if (p.nudge) fb = `<span class="big try">${esc(p.nudge)}</span>`;
+  // steps already done stay on the board as a worked trail
+  const trail = p.steps.length > 1 ? p.steps.slice(0, p.done ? p.steps.length - 1 : p.si).map(x => `<li class="${x.revealed ? 'shown' : ''}">${esc(x.said || stepAns(x))}${x.revealed ? '' : ' ✓'}</li>`).join('') : '';
   let input;
-  if (p.choices) {
-    input = `<div class="choices ${p.wordy ? 'wordy' : ''}">${p.choices.map((c, j) => {
-      const cls = p.wrong.includes(j) ? 'no' : p.done && c.ok ? 'ok' : '';
-      return `<button class="choice ${cls}" data-act="pick" data-i="${j}" ${p.done || p.wrong.includes(j) ? 'disabled' : ''}><span class="key">${j + 1}</span>${esc(c.v)}</button>`;
+  if (s.choices) {
+    input = `<div class="choices ${s.wordy ? 'wordy' : ''}">${s.choices.map((c, j) => {
+      const cls = s.wrong.includes(j) ? 'no' : s.done && c.ok ? 'ok' : '';
+      return `<button class="choice ${cls}" data-act="pick" data-i="${j}" ${s.done || s.wrong.includes(j) ? 'disabled' : ''}><span class="key">${j + 1}</span>${esc(c.v)}</button>`;
     }).join('')}</div>`;
   } else {
-    const shown = p.revealed ? p.ans : p.entry;
+    const shown = s.revealed ? s.ans : s.done ? s.ans : s.entry;
     const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', 'del'];
     input = `<div class="typing">
-      <div class="entry ${p.done ? (p.revealed ? 'shown' : 'ok') : ''}">${shown !== '' ? esc(shown) : '<span class="ph">?</span>'}</div>
-      ${p.done ? '' : `<div class="keypad">${keys.map(k => k ? `<button class="key-btn" data-act="key" data-k="${k}" aria-label="${k === 'del' ? 'Delete' : k}">${k === 'del' ? '⌫' : k}</button>` : '<span></span>').join('')}
+      <div class="entry ${s.done ? (s.revealed ? 'shown' : 'ok') : ''}">${shown !== '' ? esc(shown) : '<span class="ph">?</span>'}</div>
+      ${s.done ? '' : `<div class="keypad">${keys.map(k => k ? `<button class="key-btn" data-act="key" data-k="${k}" aria-label="${k === 'del' ? 'Delete' : k}">${k === 'del' ? '⌫' : k}</button>` : '<span></span>').join('')}
       <button class="start check" data-act="key" data-k="ok">Check</button></div>`}
     </div>`;
   }
   return `
   <div class="play-top">
     <div class="ticks" aria-label="Problem ${sess.i + 1} of ${sess.probs.length}">${ticks}</div>
-    <span class="skill-label">${esc(label())}</span>
+    <span class="skill-label">${esc(label())}${p.tag ? ` · ${esc(p.tag)}` : ''}</span>
     ${sess.kind === 'mixed' ? `<span class="clock" id="clock">${fmtTime(Date.now() - sess.t0)}</span>` : ''}
   </div>
   <div class="problem">
     ${p.q ? `<div class="q">${p.q}</div>` : ''}
     ${p.visual || ''}
-    ${p.ask ? `<div class="ask">${esc(p.ask)}</div>` : ''}
+    ${trail ? `<ol class="trail">${trail}</ol>` : ''}
+    ${s.ask ? `<div class="ask">${esc(s.ask)}</div>` : ''}
   </div>
   ${input}
   <div class="feedback">${fb}</div>
@@ -281,17 +411,19 @@ document.addEventListener('click', e => {
   if (act === 'test') start('test');
   else if (act === 'mixed') start('mixed');
   else if (act === 'station') start('station', b.dataset.k);
+  else if (act === 'weak') start('weak', b.dataset.k);
   else if (act === 'again') start(sess.kind, sess.key);
   else if (act === 'home') { clearInterval(tick); view = 'home'; render(); }
   else if (act === 'next') next();
-  else if (act === 'pick') { const i = +b.dataset.i; answer(sess.probs[sess.i].choices[i].ok, i); }
+  else if (act === 'pick') { const p = sess.probs[sess.i], i = +b.dataset.i; answer(p.steps[p.si].choices[i].ok, i); }
   else if (act === 'key') keyPress(b.dataset.k);
 });
 function keyPress(k) {
-  const p = sess && sess.probs[sess.i]; if (!p || p.done || p.choices) return;
-  if (k === 'del') p.entry = p.entry.slice(0, -1);
-  else if (k === 'ok') { if (p.entry !== '') answer(+p.entry === p.ans); return; }
-  else if (p.entry.length < 4) p.entry += k;
+  const p = sess && sess.probs[sess.i]; if (!p || p.done) return;
+  const s = p.steps[p.si]; if (s.choices) return;
+  if (k === 'del') s.entry = s.entry.slice(0, -1);
+  else if (k === 'ok') { if (s.entry !== '') answer(+s.entry === s.ans); return; }
+  else if (s.entry.length < 4) s.entry += k;
   render();
 }
 document.addEventListener('keydown', e => {
@@ -300,7 +432,8 @@ document.addEventListener('keydown', e => {
   // handle Enter here only, so it doesn't also click the Next button that appears after checking
   if (e.key === 'Enter') e.preventDefault();
   if (e.key === 'Enter' && p.done) { next(); return; }
-  if (p.choices) { if (/^[1-4]$/.test(e.key) && !p.done) { const i = +e.key - 1; if (!p.wrong.includes(i)) answer(p.choices[i].ok, i); } return; }
+  const s = p.steps[p.si];
+  if (s.choices) { if (/^[1-4]$/.test(e.key) && !p.done) { const i = +e.key - 1; if (s.choices[i] && !s.wrong.includes(i)) answer(s.choices[i].ok, i); } return; }
   if (/^\d$/.test(e.key)) keyPress(e.key);
   else if (e.key === 'Backspace') keyPress('del');
   else if (e.key === 'Enter') keyPress('ok');
