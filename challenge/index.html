@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kate's proposed boredom-beating Khan-based second grade challenge round</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1b2420">
+<link rel="icon" type="image/png" sizes="192x192" href="../icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../styles.css">
+<style>
+  /* A stand-alone proposal page. It borrows the app's chalkboard styles but shares no code or saved data with it. */
+  .proposal-note { border: 2px dashed rgba(243,215,122,.55); border-radius: 14px; padding: 12px 16px; color: var(--chalk-dim); font-size: .95rem; }
+  .proposal-note b { color: var(--yellow); }
+  .proposal-note p { margin: .3em 0; }
+  .stations { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; }
+  .station { text-align: left; background: rgba(255,255,255,.03); border: 3px solid rgba(238,236,227,.55); border-radius: 18px 12px 20px 11px; padding: 12px 14px; font-size: 1.15rem; font-weight: 700; }
+  .station:hover { border-color: var(--yellow); background: rgba(243,215,122,.08); }
+  .station small { display: block; font-weight: 400; color: var(--chalk-dim); font-size: .85rem; margin-top: 2px; }
+  .station.big { grid-column: 1 / -1; border-color: var(--yellow); }
+  .station.big b { color: var(--yellow); }
+  .cards { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 6px 0; }
+  .numcard { font-size: clamp(1.6rem, 6vw, 2.2rem); font-weight: 700; padding: 8px 16px; border: 3px solid var(--blue); border-radius: 12px 9px 14px 8px; color: var(--blue); font-variant-numeric: tabular-nums; }
+  .clock { font-variant-numeric: tabular-nums; color: var(--chalk-dim); }
+  .result { font-size: 1.3rem; }
+  .result b { color: var(--yellow); }
+  .stack { display: flex; flex-direction: column; gap: 18px; }
+</style>
+</head>
+<body>
+<div class="wrap"><main class="board stack" id="app" aria-live="polite"></main></div>
+<script>
+// ---------- helpers ----------
+const rand = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const BOX = '<span class="box" aria-label="missing digit"></span>';
+const BEST_KEY = 'challenge-proposal-best';  // separate from the app's saved progress
+
+// ---------- problem makers ----------
+// Every problem is either typed (ans is a number) or multiple choice (choices with exactly one ok).
+
+// 47 + 39: ones make a new ten; sometimes the total crosses 100 (73 + 28)
+function carryAdd(cross100) {
+  let a, b;
+  do { a = rand(21, 89); b = rand(13, 89); } while (a % 10 + b % 10 < 10 || a % 10 === 0 || b % 10 === 0 || (cross100 ? a + b <= 100 : a + b >= 100));
+  const s = a + b;
+  return { q: `${a} + ${b}`, ans: s, explain: `Tens: ${a - a % 10} + ${b - b % 10} = ${a - a % 10 + b - b % 10}. Ones: ${a % 10} + ${b % 10} = ${a % 10 + b % 10}, which is another ten and ${(a + b) % 10}. Together: ${s}.` };
+}
+
+// 52 − 27 or 80 − 36: borrowing a ten
+function borrowSub() {
+  let a, b;
+  do { a = rand(30, 99); b = rand(12, a - 8); } while (a % 10 >= b % 10 || b % 10 === 0);
+  const d = a - b, t = a - a % 10 - 10;
+  return { q: `${a} − ${b}`, ans: d, explain: `${a % 10} is too few ones to take ${b % 10}, so open up a ten: ${a} is ${t / 10} tens and ${a % 10 + 10} ones. ${a % 10 + 10} − ${b % 10} = ${a % 10 + 10 - b % 10} ones, ${t} − ${b - b % 10} = ${t - (b - b % 10)}. Answer: ${d}.` };
+}
+
+// 245 + 138: three-digit adding with one or two new tens/hundreds
+function threeDigit() {
+  let a, b;
+  do { a = rand(105, 689); b = rand(105, 899 - a); } while (a % 10 + b % 10 < 10 && (a % 100) + (b % 100) < 100 || a + b > 999 || a % 10 === 0 || b % 10 === 0);
+  const s = a + b, H = x => x - x % 100, T = x => x % 100 - x % 10;
+  return { q: `${a} + ${b}`, ans: s, explain: `Hundreds: ${H(a)} + ${H(b)} = ${H(a) + H(b)}. Tens: ${T(a)} + ${T(b)} = ${T(a) + T(b)}. Ones: ${a % 10} + ${b % 10} = ${a % 10 + b % 10}. All together: ${s}.` };
+}
+
+// Round and fix: 73 + 28 is the same as 73 + 30 − 2
+function roundFix() {
+  let a, b;
+  do { a = rand(23, 79); b = rand(17, 69); } while (![7, 8, 9].includes(b % 10) || a % 10 === 0 || a % 10 >= 7);
+  const k = 10 - b % 10, B = b + k, s = a + b;
+  if (Math.random() < 0.5) {
+    // pick the strategy (like the Khan question, but every wrong choice gives a different total)
+    const opts = [
+      { v: `${a} + ${B}, then take away ${k}`, ok: true },
+      { v: `${a + k} + ${B}`, ok: false, why: `that adds ${k} to both numbers, so it is ${2 * k} too much` },
+      { v: `${a} + ${B}, then add ${k} more`, ok: false, why: 'rounding up already added too much, so the fix has to take away' },
+      { v: `${a} + ${B}`, ok: false, why: `that is ${k} too much until you fix it` },
+    ];
+    return { q: `${a} + ${b}`, ask: 'Which way gives the same answer?', choices: shuffle(opts), wordy: true,
+      explain: `${b} is ${k} less than ${B}. Add the easy ${B} (${a} + ${B} = ${a + B}), then take the extra ${k} back off: ${s}.` };
+  }
+  // or do it: the easy one is done for you
+  return { q: `${a} + ${b}`, hint: `${a} + ${B} = ${a + B}`, ask: `${a} + ${B} = ${a + B}. So what is ${a} + ${b}?`, ans: s,
+    explain: `${b} is ${k} less than ${B}, so the answer is ${k} less than ${a + B}: ${s}.` };
+}
+
+// Missing digits: 4☐ + 28 = 75, 47 + ☐8 = 75, 6☐ − 27 = 35, or two boxes: 4☐ + ☐8 = 75
+function missingDigit() {
+  const kind = rand(0, 3);
+  let a, b;
+  do { a = rand(21, 79); b = rand(12, 89 - a + 10); } while (a % 10 + b % 10 < 10 || a % 10 === 0 || b % 10 === 0 || a + b > 99);
+  const s = a + b, at = Math.floor(a / 10), ao = a % 10, bt = Math.floor(b / 10), bo = b % 10;
+  if (kind === 0) return { q: `${at}${BOX} + ${b} = ${s}`, ask: 'What digit goes in the box?', ans: ao,
+    explain: `${s} − ${b} = ${a}, so the box is ${ao}. Check: ${a} + ${b} = ${s}.` };
+  if (kind === 1) return { q: `${a} + ${BOX}${bo} = ${s}`, ask: 'What digit goes in the box?', ans: bt,
+    explain: `The ones ${ao} + ${bo} = ${ao + bo} make a new ten. ${s} − ${a} = ${b}, so the box is ${bt}.` };
+  if (kind === 2) {
+    // subtraction: x☐ − b = d with borrowing
+    let x, y; do { x = rand(31, 98); y = rand(12, x - 9); } while (x % 10 >= y % 10 || y % 10 === 0);
+    const d = x - y;
+    return { q: `${Math.floor(x / 10)}${BOX} − ${y} = ${d}`, ask: 'What digit goes in the box?', ans: x % 10,
+      explain: `Undo the take-away: ${d} + ${y} = ${x}. So the box is ${x % 10}.` };
+  }
+  // two boxes: the ones decide the first box, then the tens decide the second
+  return { q: `${at}${BOX} + ${BOX}${bo} = ${s}`, ask: `What is the first number (${at}☐)?`, ans: a,
+    explain: `Ones first: ☐ + ${bo} has to end in ${s % 10}, so the first box is ${ao} (${ao} + ${bo} = ${ao + bo}). The first number is ${a}, and ${s} − ${a} = ${b}.` };
+}
+
+// Make 100: 37 + ☐ = 100
+function make100() {
+  let n; do { n = rand(11, 89); } while (n % 10 === 0);
+  const p = 100 - n;
+  const q = Math.random() < 0.5 ? `${n} + ${BOX} = 100` : `${BOX} + ${n} = 100`;
+  return { q, ask: 'What number makes 100?', ans: p,
+    explain: `Ones: ${n % 10} + ${10 - n % 10} = 10. That ten plus ${Math.floor(n / 10)} tens plus ${Math.floor(p / 10)} tens is 10 tens. ${n} + ${p} = 100.` };
+}
+
+// Find the pair: exactly one pair of cards makes the target
+function findPair() {
+  for (;;) {
+    const T = pick([50, 60, 70, 80, 90, 100]);
+    let a; do { a = rand(11, T - 11); } while (a % 10 === 0 || a * 2 === T);
+    const b = T - a, cards = [a, b];
+    let guard = 0;
+    while (cards.length < 5 && guard++ < 200) {
+      const c = rand(11, T - 6);
+      if (cards.includes(c) || c % 10 === 0) continue;
+      if (cards.some(x => x + c === T)) continue;
+      cards.push(c);
+    }
+    if (cards.length < 5) continue;
+    const pairs = [];
+    for (let i = 0; i < 5; i++) for (let j = i + 1; j < 5; j++) pairs.push([cards[i], cards[j]]);
+    const wrong = shuffle(pairs.filter(([x, y]) => x + y !== T)).slice(0, 3);
+    const choices = shuffle([{ v: `${a} and ${b}`, ok: true }, ...wrong.map(([x, y]) => ({ v: `${x} and ${y}`, ok: false, why: `${x} + ${y} = ${x + y}` }))]);
+    return { visual: `<div class="cards">${shuffle(cards).map(c => `<span class="numcard">${c}</span>`).join('')}</div>`,
+      ask: `Which two cards make ${T}?`, choices,
+      explain: `${a} + ${b} = ${T}. The ones ${a % 10} + ${b % 10} make a ten, and the tens make the rest.` };
+  }
+}
+
+// ---------- stations ----------
+const STATIONS = {
+  roundfix: { name: 'Round and fix', note: '73 + 28 = 73 + 30 − 2', make: roundFix },
+  missing:  { name: 'Missing digits', note: '4☐ + ☐8 = 75', make: missingDigit },
+  make100:  { name: 'Make 100', note: '37 + ☐ = 100', make: make100 },
+  pair:     { name: 'Find the pair', note: 'Which two cards make 80?', make: findPair },
+  borrow:   { name: 'Take away with borrowing', note: '52 − 27, 80 − 36', make: borrowSub },
+  three:    { name: 'Three-digit adding', note: '245 + 138', make: threeDigit },
+};
+const TEST_OUT = [() => carryAdd(false), () => carryAdd(false), () => carryAdd(true), borrowSub, missingDigit, threeDigit];
+const MIXED = [() => carryAdd(pick([true, false])), borrowSub, threeDigit, roundFix, missingDigit, make100, findPair];
+
+// ---------- state ----------
+let view = 'home', sess = null, tick = null;
+const best = () => { try { return +localStorage.getItem(BEST_KEY) || 0; } catch (e) { return 0; } };
+
+function start(kind, key) {
+  let makers;
+  if (kind === 'test') makers = shuffle(TEST_OUT);
+  else if (kind === 'mixed') makers = Array.from({ length: 10 }, () => pick(MIXED));
+  else makers = Array.from({ length: 10 }, () => STATIONS[key].make);
+  sess = { kind, key, probs: makers.map(m => ({ ...m(), tries: 0, entry: '', wrong: [] })), i: 0, firstTry: 0, t0: Date.now() };
+  view = 'play';
+  clearInterval(tick);
+  if (kind === 'mixed') tick = setInterval(() => { const c = document.getElementById('clock'); if (c) c.textContent = fmtTime(Date.now() - sess.t0); }, 250);
+  render();
+}
+const fmtTime = ms => { const s = Math.floor(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+const label = () => sess.kind === 'test' ? 'Test-out round' : sess.kind === 'mixed' ? 'Beat your time' : STATIONS[sess.key].name;
+
+function answer(correct, choiceIdx) {
+  const p = sess.probs[sess.i];
+  if (p.done) return;
+  if (correct) { p.done = true; if (p.tries === 0) sess.firstTry++; p.praise = pick(['Yes!', 'Got it!', 'Exactly!', 'Nice thinking!', 'Right!']); }
+  else {
+    p.tries++;
+    if (choiceIdx != null) p.wrong.push(choiceIdx);
+    if (p.tries >= 2) { p.done = true; p.revealed = true; }
+    else p.nudge = choiceIdx != null && p.choices[choiceIdx].why ? `Not quite: ${p.choices[choiceIdx].why}. Try again.` : 'Not quite. Try again.';
+    if (!p.revealed) p.entry = '';
+  }
+  render();
+}
+
+function next() {
+  if (sess.i < sess.probs.length - 1) { sess.i++; render(); return; }
+  clearInterval(tick);
+  sess.ms = Date.now() - sess.t0;
+  if (sess.kind === 'mixed' && sess.firstTry >= 8) { const b = best(); sess.newBest = !b || sess.ms < b; if (sess.newBest) try { localStorage.setItem(BEST_KEY, sess.ms); } catch (e) {} }
+  view = 'done'; render();
+}
+
+// ---------- views ----------
+function homeView() {
+  const b = best();
+  return `
+  <div class="top"><h1>Kate's proposed boredom-beating Khan-based second grade challenge round</h1></div>
+  <div class="proposal-note">
+    <p><b>For Trevor:</b> a proposal, kept apart from the app. Tom's home screen doesn't link here, and nothing on this page touches his saved progress.</p>
+    <p><b>The idea:</b> Tom is bored by easy sums, so let him prove he has a skill and skip ahead. Then practice the Khan 2nd-grade strategies as puzzles instead of fill-the-box drills.</p>
+    <p><b>Start with the test-out round.</b> If he gets 5 of 6 right the first time, he's ready for the harder stations below.</p>
+  </div>
+  <div class="stations">
+    <button class="station big" data-act="test"><b>Test-out round</b><small>6 hard ones: 47 + 39, 73 + 28, 52 − 27, a missing digit, 245 + 138</small></button>
+    ${Object.entries(STATIONS).map(([k, s]) => `<button class="station" data-act="station" data-k="${k}">${esc(s.name)}<small>${esc(s.note)} · 10 problems</small></button>`).join('')}
+    <button class="station big" data-act="mixed"><b>Beat your time</b><small>10 mixed problems with a clock${b ? ` · best so far ${fmtTime(b)}` : ''} (a best time counts when 8 or more are right the first time)</small></button>
+  </div>
+  <a class="link" href="../">Back to Tom's Chalkboard</a>`;
+}
+
+function playView() {
+  const p = sess.probs[sess.i];
+  const ticks = sess.probs.map((x, j) => `<span class="${j < sess.i || (j === sess.i && p.done) ? (x.tries === 0 && x.done ? 'done' : 'miss') : j === sess.i ? 'now' : ''}"></span>`).join('');
+  let fb = '';
+  if (p.done && !p.revealed) fb = `<span class="big good">${esc(p.praise)}</span><span class="how">${esc(p.explain)}</span>`;
+  else if (p.revealed) fb = `<span class="big try">The answer is ${esc(p.choices ? p.choices.find(c => c.ok).v : p.ans)}.</span><span class="how">${esc(p.explain)}</span>`;
+  else if (p.tries) fb = `<span class="big try">${esc(p.nudge)}</span>`;
+  let input;
+  if (p.choices) {
+    input = `<div class="choices ${p.wordy ? 'wordy' : ''}">${p.choices.map((c, j) => {
+      const cls = p.wrong.includes(j) ? 'no' : p.done && c.ok ? 'ok' : '';
+      return `<button class="choice ${cls}" data-act="pick" data-i="${j}" ${p.done || p.wrong.includes(j) ? 'disabled' : ''}><span class="key">${j + 1}</span>${esc(c.v)}</button>`;
+    }).join('')}</div>`;
+  } else {
+    const shown = p.revealed ? p.ans : p.entry;
+    const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', 'del'];
+    input = `<div class="typing">
+      <div class="entry ${p.done ? (p.revealed ? 'shown' : 'ok') : ''}">${shown !== '' ? esc(shown) : '<span class="ph">?</span>'}</div>
+      ${p.done ? '' : `<div class="keypad">${keys.map(k => k ? `<button class="key-btn" data-act="key" data-k="${k}" aria-label="${k === 'del' ? 'Delete' : k}">${k === 'del' ? '⌫' : k}</button>` : '<span></span>').join('')}
+      <button class="start check" data-act="key" data-k="ok">Check</button></div>`}
+    </div>`;
+  }
+  return `
+  <div class="play-top">
+    <div class="ticks" aria-label="Problem ${sess.i + 1} of ${sess.probs.length}">${ticks}</div>
+    <span class="skill-label">${esc(label())}</span>
+    ${sess.kind === 'mixed' ? `<span class="clock" id="clock">${fmtTime(Date.now() - sess.t0)}</span>` : ''}
+  </div>
+  <div class="problem">
+    ${p.q ? `<div class="q">${p.q}</div>` : ''}
+    ${p.visual || ''}
+    ${p.ask ? `<div class="ask">${esc(p.ask)}</div>` : ''}
+  </div>
+  ${input}
+  <div class="feedback">${fb}</div>
+  ${p.done ? `<div class="next-row"><button class="start" data-act="next" id="next">${sess.i === sess.probs.length - 1 ? 'Finish' : 'Next'}</button></div>` : ''}
+  <button class="link" data-act="home" style="align-self:flex-start">Stop and go back</button>`;
+}
+
+function doneView() {
+  const n = sess.probs.length, f = sess.firstTry;
+  let msg;
+  if (sess.kind === 'test') msg = f >= 5
+    ? `<b>${f} of ${n}</b> right the first time. Ready to skip ahead! Try Round and fix, Missing digits, or Three-digit adding.`
+    : `<b>${f} of ${n}</b> right the first time. Stay with two-digit adding a little longer, then try again.`;
+  else if (sess.kind === 'mixed') msg = `<b>${f} of ${n}</b> right the first time in <b>${fmtTime(sess.ms)}</b>.${sess.newBest ? ' A new best time!' : f < 8 ? ' (8 or more right the first time sets a best time.)' : ` Best so far: ${fmtTime(best())}.`}`;
+  else msg = `<b>${f} of ${n}</b> right the first time.`;
+  return `
+  <h1>${f >= n - 1 ? 'Wonderful!' : 'Round done!'}</h1>
+  <p class="result">${msg}</p>
+  <div class="next-row" style="display:flex;gap:12px;flex-wrap:wrap">
+    <button class="start" data-act="again">Go again</button>
+    <button class="link" data-act="home">Pick another</button>
+  </div>`;
+}
+
+function render() {
+  document.getElementById('app').innerHTML = view === 'home' ? homeView() : view === 'play' ? playView() : doneView();
+  const nx = document.getElementById('next'); if (nx) nx.focus();
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const act = b.dataset.act;
+  if (act === 'test') start('test');
+  else if (act === 'mixed') start('mixed');
+  else if (act === 'station') start('station', b.dataset.k);
+  else if (act === 'again') start(sess.kind, sess.key);
+  else if (act === 'home') { clearInterval(tick); view = 'home'; render(); }
+  else if (act === 'next') next();
+  else if (act === 'pick') { const i = +b.dataset.i; answer(sess.probs[sess.i].choices[i].ok, i); }
+  else if (act === 'key') keyPress(b.dataset.k);
+});
+function keyPress(k) {
+  const p = sess && sess.probs[sess.i]; if (!p || p.done || p.choices) return;
+  if (k === 'del') p.entry = p.entry.slice(0, -1);
+  else if (k === 'ok') { if (p.entry !== '') answer(+p.entry === p.ans); return; }
+  else if (p.entry.length < 4) p.entry += k;
+  render();
+}
+document.addEventListener('keydown', e => {
+  if (view !== 'play') return;
+  const p = sess.probs[sess.i];
+  // handle Enter here only, so it doesn't also click the Next button that appears after checking
+  if (e.key === 'Enter') e.preventDefault();
+  if (e.key === 'Enter' && p.done) { next(); return; }
+  if (p.choices) { if (/^[1-4]$/.test(e.key) && !p.done) { const i = +e.key - 1; if (!p.wrong.includes(i)) answer(p.choices[i].ok, i); } return; }
+  if (/^\d$/.test(e.key)) keyPress(e.key);
+  else if (e.key === 'Backspace') keyPress('del');
+  else if (e.key === 'Enter') keyPress('ok');
+});
+render();
+</script>
+</body>
+</html>
