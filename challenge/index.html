@@ -63,17 +63,83 @@
   .weak-head { grid-column: 1 / -1; margin: 10px 0 -4px; }
   .weak-head small { display: block; text-transform: none; letter-spacing: 0; font-weight: 400; color: var(--chalk-dim); font-size: .9rem; margin-top: 2px; }
   .problem .clock-wrap svg { width: min(360px, 82vw); height: auto; }
+  /* Roosebeast's Challenge */
+  .station.rb-card { display: flex; align-items: center; gap: 14px; border-color: var(--blue); border-width: 3px; }
+  .station.rb-card svg { width: 84px; height: 96px; flex: none; }
+  .station.rb-card b { color: var(--blue); font-size: 1.3rem; }
+  .rb-intro { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; }
+  .rb-intro-art { width: min(300px, 70vw); }
+  .rb-intro-art svg { width: 100%; height: auto; }
+  .rb-intro-text { flex: 1 1 280px; display: flex; flex-direction: column; gap: 10px; }
+  .rb-intro-text p { margin: 0; }
+  .rb-speed { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .rb-speed span { color: var(--chalk-dim); font-size: .95rem; margin-right: 4px; }
+  .rb-sp { padding: 6px 14px; border: 2px solid var(--line); border-radius: 8px; background: #fff; font-weight: 600; }
+  .rb-sp[aria-pressed="true"] { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .rb-hud { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .rb-lives { display: flex; gap: 6px; }
+  .rb-ant { width: 52px; height: 26px; }
+  .rb-ant.lost { opacity: .18; filter: grayscale(1); }
+  .rb-count { font-size: 1.6rem; color: var(--chalk-dim); } .rb-count b { color: var(--yellow); font-size: 2.2rem; }
+  .rb-level { color: var(--chalk-dim); font-size: .95rem; }
+  .rb-stage { position: relative; height: clamp(300px, 46vh, 430px); overflow: hidden; border-bottom: 3px solid rgba(44,122,60,.5); background: linear-gradient(transparent 80%, rgba(44,122,60,.10)); border-radius: 6px; }
+  .rb-runner { position: absolute; top: 2%; left: -40%; width: clamp(240px, 44vw, 400px); height: 96%; transform: translateX(-50%); }
+  .rb-figure { width: 100%; height: 100%; }
+  .rb-runner .legs-b { visibility: hidden; }
+  .rb-runner.running .legs-a { animation: rb-legs-a .28s steps(1) infinite; }
+  .rb-runner.running .legs-b { animation: rb-legs-b .28s steps(1) infinite; }
+  @keyframes rb-legs-a { 0% { visibility: visible; } 50% { visibility: hidden; } }
+  @keyframes rb-legs-b { 0% { visibility: hidden; } 50% { visibility: visible; } }
+  .rb-runner.running .rb-figure { animation: rb-bob .28s ease-in-out infinite alternate; }
+  @keyframes rb-bob { from { transform: translateY(0); } to { transform: translateY(-3%); } }
+  .rb-runner.stomping .rb-figure { animation: rb-shake .2s ease-in-out 6; }
+  @keyframes rb-shake { 0%, 100% { transform: translateX(0) rotate(0); } 25% { transform: translateX(-4%) rotate(-4deg); } 75% { transform: translateX(4%) rotate(4deg); } }
+  .rb-runner.aghast .rb-figure { animation: rb-recoil .5s ease-out 1; }
+  @keyframes rb-recoil { 30% { transform: translateY(-4%) scale(1.03); } }
+  .rb-runner.sitting .rb-figure { transform-origin: 50% 100%; transform: translateY(2%) scale(.78); transition: transform .5s ease-in; }
+  .rb-stage:has(.rb-runner.sitting) .rb-says, .rb-stage:has(.rb-runner.cheering) .rb-says { left: 78%; top: 30%; }
+  .rb-runner.cheering .rb-figure { animation: rb-jump .45s ease-in-out infinite alternate; }
+  @keyframes rb-jump { from { transform: translateY(0); } to { transform: translateY(-7%); } }
+  .rb-medal { animation: rb-medal-drop .8s ease-out 1; }
+  @keyframes rb-medal-drop { from { transform: translateY(-160px); opacity: 0; } to { transform: none; opacity: 1; } }
+  .rb-sign { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; font-family: var(--font); color: var(--chalk); gap: 6px; }
+  .rb-sign .q { font-size: 64px; line-height: 1.05; }
+  .rb-sign .box { border-color: var(--blue); }
+  .rb-ask { font-size: 24px; color: var(--blue); line-height: 1.15; }
+  .rb-reveal { font-size: 34px; font-weight: 700; color: var(--green); }
+  .rb-says { position: absolute; top: 4%; left: 50%; transform: translateX(-50%); background: #fff; border: 3px solid var(--chalk); border-radius: 16px; padding: 6px 16px; font-weight: 700; font-size: 1.3rem; opacity: 0; pointer-events: none; z-index: 3; white-space: nowrap; }
+  .rb-says.show { animation: rb-say 2.2s ease-out 1 forwards; }
+  @keyframes rb-say { 0% { opacity: 0; transform: translate(-50%, 10px); } 12%, 75% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; } }
+  .rb-cloud { position: absolute; left: 50%; top: 0; width: 150px; transform: translateX(-50%); opacity: 0; transition: opacity .6s; z-index: 2; }
+  .rb-cloud.show { opacity: 1; }
+  .rb-cloud span { position: absolute; top: 58px; width: 3px; height: 14px; background: #5b8fd0; border-radius: 2px; }
+  .rb-cloud span:nth-child(2) { left: 30%; } .rb-cloud span:nth-child(3) { left: 45%; animation-delay: .3s !important; } .rb-cloud span:nth-child(4) { left: 60%; animation-delay: .15s !important; } .rb-cloud span:nth-child(5) { left: 75%; animation-delay: .45s !important; }
+  .rb-cloud.show span { animation: rb-rain .8s linear infinite; }
+  @keyframes rb-rain { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: .9; } 100% { transform: translateY(60px); opacity: 0; } }
+  .rb-confetti { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+  .rb-confetti i { position: absolute; top: -20px; width: 9px; height: 14px; border-radius: 2px; opacity: 0; }
+  .rb-confetti.show i { animation: rb-fall 2.6s ease-in 1 forwards; }
+  @keyframes rb-fall { 0% { transform: translate(0, 0) rotate(0); opacity: 1; } 100% { transform: translate(var(--drift), 460px) rotate(var(--spin)); opacity: 1; } }
+  .rb-entry { align-self: center; min-width: 5ch; text-align: center; font-size: clamp(2.2rem, 8vw, 3rem); font-weight: 700; border-bottom: 4px solid var(--chalk); padding: 0 14px; font-variant-numeric: tabular-nums; }
+  .rb-entry .ph { opacity: .35; }
+  .rb-keys { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; max-width: 620px; width: 100%; align-self: center; }
+  .rb-keys .key-btn { min-height: 58px; }
+  .rb-keys .rb-ok { background: var(--yellow); color: #fff; border-color: var(--yellow); }
+  @media (max-width: 520px) { .rb-keys { grid-template-columns: repeat(4, 1fr); } }
+  @media (prefers-reduced-motion: reduce) { .rb-runner .rb-figure, .rb-runner.running .legs-a, .rb-runner.running .legs-b, .rb-medal, .rb-cloud.show span, .rb-confetti.show i { animation: none !important; } }
+
 </style>
 </head>
 <body>
 <div class="wrap"><main class="board stack" id="app" aria-live="polite"></main></div>
+<script src="roosebeast.js"></script>
 <script>
 // ---------- helpers ----------
 const rand = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const BOX = '<span class="box" aria-label="missing digit"></span>';
+const BOX = '<span class="box" aria-label="missing number"></span>';
 const BEST_KEY = 'challenge-proposal-best';  // separate from the app's saved progress
 
 // ---------- problem makers ----------
@@ -286,8 +352,8 @@ const STATIONS = {
   borrow:   { name: 'Take away with borrowing', note: '52 − 27, 80 − 36', make: borrowSub },
   three:    { name: 'Three-digit adding', note: '245 + 138', make: threeDigit },
 };
-const TEST_OUT = [() => carryAdd(false), () => carryAdd(false), () => carryAdd(true), borrowSub, missingDigit, threeDigit];
-const MIXED = [() => carryAdd(pick([true, false])), borrowSub, threeDigit, roundFix, missingDigit, make100, findPair];
+const TEST_OUT = [() => carryAdd(false), () => carryAdd(false), () => carryAdd(true), borrowSub, make100, threeDigit];
+const MIXED = [() => carryAdd(pick([true, false])), borrowSub, threeDigit, roundFix, make100, findPair];
 
 // ---------- state ----------
 let view = 'home', sess = null, tick = null;
@@ -363,7 +429,8 @@ function homeView() {
     <p><b>Start with the test-out round.</b> If he gets 5 of 6 right the first time, he's ready for the harder stations below.</p>
   </div>
   <div class="stations">
-    <button class="station big" data-act="test"><b>Test-out round</b><small>6 hard ones: 47 + 39, 73 + 28, 52 − 27, a missing digit, 245 + 138</small></button>
+    <button class="station big rb-card" data-act="rb-intro">${rbFigure('happy', 'hold', '<div class="q">47 + 39</div>')}<span><b>Roosebeast's Challenge</b><small>Catch 10 sums before Roosebeast runs off. Like Note Beast's Challenge, with math.</small></span></button>
+    <button class="station big" data-act="test"><b>Test-out round</b><small>6 hard ones: 47 + 39, 73 + 28, 52 − 27, 37 + ☐ = 100, 245 + 138</small></button>
     ${Object.entries(STATIONS).map(([k, s]) => `<button class="station" data-act="station" data-k="${k}">${esc(s.name)}<small>${esc(s.note)} · 10 problems</small></button>`).join('')}
     <h2 class="weak-head">Weak spots<small>From Tom's progress in the app (Dec 2026). The first 5 problems go step by step, the last 5 are on his own. Two review sums are mixed into every round.</small></h2>
     ${Object.entries(WEAK).map(([k, s]) => `<button class="station" data-act="weak" data-k="${k}">${esc(s.name)}<small>${esc(s.note)} · 10 problems</small></button>`).join('')}
@@ -432,7 +499,7 @@ function doneView() {
 }
 
 function render() {
-  document.getElementById('app').innerHTML = view === 'home' ? homeView() : view === 'play' ? playView() : doneView();
+  document.getElementById('app').innerHTML = view === 'home' ? homeView() : view === 'play' ? playView() : view === 'roose-intro' ? rbIntroView() : view === 'roose' ? rbPlayView() : view === 'roose-end' ? rbEndView() : doneView();
   const nx = document.getElementById('next'); if (nx) nx.focus();
 }
 
@@ -443,6 +510,11 @@ document.addEventListener('click', e => {
   else if (act === 'mixed') start('mixed');
   else if (act === 'station') start('station', b.dataset.k);
   else if (act === 'weak') start('weak', b.dataset.k);
+  else if (act === 'rb-intro') { view = 'roose-intro'; render(); }
+  else if (act === 'rb-go') rbStart();
+  else if (act === 'rb-speed') { rbStore.set('speed', b.dataset.v); render(); }
+  else if (act === 'rb-key') rbKey(b.dataset.k);
+  else if (act === 'rb-quit') { cancelAnimationFrame(rb?.raf); view = 'roose-intro'; render(); }
   else if (act === 'again') start(sess.kind, sess.key);
   else if (act === 'home') { clearInterval(tick); view = 'home'; render(); }
   else if (act === 'next') next();
@@ -458,6 +530,10 @@ function keyPress(k) {
   render();
 }
 document.addEventListener('keydown', e => {
+  if (view === 'roose') {
+    if (/^\d$/.test(e.key)) rbKey(e.key); else if (e.key === 'Backspace') rbKey('del'); else if (e.key === 'Enter') { e.preventDefault(); rbKey('ok'); }
+    return;
+  }
   if (view !== 'play') return;
   const p = sess.probs[sess.i];
   // handle Enter here only, so it doesn't also click the Next button that appears after checking
