@@ -190,28 +190,6 @@ function roundFix() {
     explain: `${b} is ${k} less than ${B}, so the answer is ${k} less than ${a + B}: ${s}.` };
 }
 
-// Missing digits: 4☐ + 28 = 75, 47 + ☐8 = 75, 6☐ − 27 = 35, or two boxes: 4☐ + ☐8 = 75
-function missingDigit() {
-  const kind = rand(0, 3);
-  let a, b;
-  do { a = rand(21, 79); b = rand(12, 89 - a + 10); } while (a % 10 + b % 10 < 10 || a % 10 === 0 || b % 10 === 0 || a + b > 99);
-  const s = a + b, at = Math.floor(a / 10), ao = a % 10, bt = Math.floor(b / 10), bo = b % 10;
-  if (kind === 0) return { q: `${at}${BOX} + ${b} = ${s}`, ask: 'What digit goes in the box?', ans: ao,
-    explain: `${s} − ${b} = ${a}, so the box is ${ao}. Check: ${a} + ${b} = ${s}.` };
-  if (kind === 1) return { q: `${a} + ${BOX}${bo} = ${s}`, ask: 'What digit goes in the box?', ans: bt,
-    explain: `The ones ${ao} + ${bo} = ${ao + bo} make a new ten. ${s} − ${a} = ${b}, so the box is ${bt}.` };
-  if (kind === 2) {
-    // subtraction: x☐ − b = d with borrowing
-    let x, y; do { x = rand(31, 98); y = rand(12, x - 9); } while (x % 10 >= y % 10 || y % 10 === 0);
-    const d = x - y;
-    return { q: `${Math.floor(x / 10)}${BOX} − ${y} = ${d}`, ask: 'What digit goes in the box?', ans: x % 10,
-      explain: `Undo the take-away: ${d} + ${y} = ${x}. So the box is ${x % 10}.` };
-  }
-  // two boxes: the ones decide the first box, then the tens decide the second
-  return { q: `${at}${BOX} + ${BOX}${bo} = ${s}`, ask: `What is the first number (${at}☐)?`, ans: a,
-    explain: `Ones first: ☐ + ${bo} has to end in ${s % 10}, so the first box is ${ao} (${ao} + ${bo} = ${ao + bo}). The first number is ${a}, and ${s} − ${a} = ${b}.` };
-}
-
 // Make 100: 37 + ☐ = 100
 function make100() {
   let n; do { n = rand(11, 89); } while (n % 10 === 0);
@@ -346,7 +324,6 @@ const WEAK = {
 // ---------- stations ----------
 const STATIONS = {
   roundfix: { name: 'Round and fix', note: '73 + 28 = 73 + 30 − 2', make: roundFix },
-  missing:  { name: 'Missing digits', note: '4☐ + ☐8 = 75', make: missingDigit },
   make100:  { name: 'Make 100', note: '37 + ☐ = 100', make: make100 },
   pair:     { name: 'Find the pair', note: 'Which two cards make 80?', make: findPair },
   borrow:   { name: 'Take away with borrowing', note: '52 − 27, 80 − 36', make: borrowSub },
