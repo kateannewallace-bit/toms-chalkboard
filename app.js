@@ -43,6 +43,7 @@ const SKILLS = {
   bonds:    { name: 'Number bonds', levels: ['Number bonds to 10', 'Number bonds to 20', 'Make 10 to add (8 + 5)', 'Subtract from 10 (13 − 8)', 'Bonds with tens (to 100)', 'Break apart to add (34 + 25)', 'Bridge to the next ten (47 + 8)', 'Unit bars (3 times as many)'] },
   squares:  { name: 'Squares & roots', levels: ['Square numbers to 5²', 'Square numbers to 10²', 'Spot the square number', 'Square roots with blocks (to √100)', 'Square and root undo each other', 'Odd numbers build squares', 'Square roots to √144', 'Multiply roots (√4 × √9 = √36)', 'Split a root (√400 = √4 × √100)', 'Squares to 15² (split into parts)', 'Square roots to √225', 'Divide roots (√72 ÷ √2)', 'Adding roots is different', 'Squares to 19²', 'Square roots to √361', 'Like roots add up (2√3 + 5√3)', 'Simplify roots (√12 = 2√3)', 'Cube roots (∛8 = 2)', '★ Root detective: the clues', '★ Root detective: solve it (to √900)'] },
   powers:   { name: 'Exponents', levels: ['What does 2³ mean?', 'Small powers (2⁴ = 16)', 'Multiply: count the 2s (2² × 2³)', 'Powers of 10', 'Multiply: add the exponents', 'Divide: cross them out (2⁵ ÷ 2²)', 'Divide: subtract the exponents', 'The zero power (5⁰ = 1)', 'Power of a power ((2³)²)', 'Adding powers is different', 'Mixing the rules', 'Letters (a³ × a⁴)'] },
+  negnums:  { name: 'Negative numbers', levels: ['Numbers below zero', 'Bigger or smaller? (−7 < −3)', 'Opposites make zero (4 + (−4))', 'Adding a negative (6 + (−2))', 'Two negatives (−3 + (−4))', 'Across zero (−8 + 3)', 'Take away a negative: the pattern', 'Take away a negative (5 − (−3))', 'Times a negative (3 × (−2))', 'Negative × negative: the pattern', 'Which sign? (× with negatives)', 'Dividing with negatives (−12 ÷ 3)', 'Count the minus signs', 'Powers of a negative ((−2)³)', 'Even or odd power? ((−1)¹⁰⁰)', 'Parentheses matter: (−3)² and −3²', 'Negative exponents: the pattern (2⁻¹)', 'Negative exponents (10⁻² = 1/100)', 'Two square roots (6 and −6)', 'Cube roots of negatives (∛−8)', 'Which roots can you find? (√−9)', 'Mixing it all'] },
   negatives: { name: 'Below zero',     levels: ['Frog jumps past zero', 'Take away past zero (3 − 5)', 'Start below zero (−4 + 6)', 'Cold-weather stories'] },
   multiply: { name: 'Multipli\u00ADcation',  levels: ['Equal groups (pictures)', 'Adding again and again (4 + 4 + 4 = 3 × 4)', 'The × sign means groups of', 'Turn it around (3 × 4 = 4 × 3)', 'Fact families', '×2, ×5 and ×10', '×3 and ×4', 'All the facts to 10 × 10', 'Mystery number (☐ × 4 = 20)', 'Times tens and hundreds (7 × 30)', 'Multiplication stories', 'Split to multiply (23 × 4)', 'Two-digit × two-digit (14 × 12)'] },
   divide:   { name: 'Division',        levels: ['Share equally (pictures)', 'How many groups? (pictures)', 'The ÷ sign means share', 'Times helps divide (3 × 4 = 12)', 'Fact families', '÷2, ÷5 and ÷10', '÷3 and ÷4', 'All the facts to 100 ÷ 10', 'Mystery number (☐ ÷ 4 = 5)', 'Leftovers (pictures)', 'Remainders (17 ÷ 5 = 3 r 2)', 'Division stories', 'Split to divide (72 ÷ 3)'] },
@@ -59,7 +60,7 @@ const GROUPS = [
   { title: 'Addition & subtraction', note: '', keys: ['add', 'sub', 'bonds', 'words'] },
   { title: 'Times & sharing', note: 'Multiplying, dividing, fractions', keys: ['arrays', 'multiply', 'times', 'divide', 'fractions', 'factors'] },
   { title: 'Measuring, time & data', note: '', keys: ['money', 'time', 'measure', 'area', 'graphs', 'shapes'] },
-  { title: 'The road to algebra', note: 'Order of operations leads into the mystery-number equations', keys: ['order', 'missing', 'missimp', 'squares', 'powers'] },
+  { title: 'The road to algebra', note: 'Order of operations leads into the mystery-number equations', keys: ['order', 'missing', 'missimp', 'squares', 'powers', 'negnums'] },
   { title: 'Puzzles & reasoning', note: '', keys: ['thinking', 'logic', 'chance'] },
 ];
 const KHAN2 = new Set(['add', 'sub', 'place', 'patterns', 'arrays', 'money', 'time', 'measure', 'graphs', 'shapes', 'words']);
@@ -73,8 +74,8 @@ const goalMet = () => goalDone() >= state.goal.target;
 
 function defaultState() {
   return {
-    levels: { add: 4, sub: 2, place: 2, patterns: 1, arrays: 2, money: 1, time: 1, measure: 1, graphs: 1, shapes: 1, words: 2, times: 4, missing: 1, thinking: 1, logic: 1, bonds: 3, order: 1, squares: 1, powers: 1, negatives: 1, missimp: 1, multiply: 1, divide: 1, fractions: 1, factors: 1, round: 1, area: 1, chance: 1, roman: 1 }, squaresV2: true, squaresV3: true, placeV2: true, moneyV2: true, quietDefault: true,
-    on: { add: true, sub: true, place: true, patterns: false, arrays: true, money: true, time: true, measure: false, graphs: false, shapes: false, words: true, times: true, missing: false, thinking: true, logic: true, bonds: true, order: true, squares: false, powers: true, negatives: false, missimp: true, multiply: true, divide: true, fractions: true, factors: false, round: false, area: false, chance: false, roman: false },
+    levels: { add: 4, sub: 2, place: 2, patterns: 1, arrays: 2, money: 1, time: 1, measure: 1, graphs: 1, shapes: 1, words: 2, times: 4, missing: 1, thinking: 1, logic: 1, bonds: 3, order: 1, squares: 1, powers: 1, negatives: 1, negnums: 1, missimp: 1, multiply: 1, divide: 1, fractions: 1, factors: 1, round: 1, area: 1, chance: 1, roman: 1 }, squaresV2: true, squaresV3: true, placeV2: true, moneyV2: true, quietDefault: true,
+    on: { add: true, sub: true, place: true, patterns: false, arrays: true, money: true, time: true, measure: false, graphs: false, shapes: false, words: true, times: true, missing: false, thinking: true, logic: true, bonds: true, order: true, squares: false, powers: true, negatives: false, negnums: true, missimp: true, multiply: true, divide: true, fractions: true, factors: false, round: false, area: false, chance: false, roman: false },
     rec: {}, slips: {}, sessions: [], log: [],
     cards: [], stretch: {}, mastered: {}, cleared: 0,
     worlds: { hunter: true, knights: true, pixies: true, tailypo: true, greek: true, egypt: true, shakespeare: true, nature: true, pan: true }, seasonal: true,
@@ -1106,6 +1107,7 @@ const HANDS = {
   thinking: 'Make a balance from a coat hanger and two paper cups. Put in stones or beans and find what makes it level. Or cut ribbon into parts and wholes.',
   squares: 'Build squares from beeswax blocks: 1, then 4, then 9. Add one L-shaped layer of a new color each time.',
   powers: 'Fold a sheet of paper in half, again and again. Count the layers each time: 2, 4, 8… that is 2¹, 2², 2³. How many folds before it won’t fold any more?',
+  negnums: 'Draw a chalk number line with 0 in the middle and stand on 0 facing the positive side. Every minus sign means turn around. For 3 × (−2): turn around once and take 3 jumps of 2. You land on −6. For (−3) × (−2): turn around twice, so you face forward again, and take 3 jumps of 2. You land on 6!',
   negatives: 'Draw a chalk number line on the sidewalk with 0 in the middle. Hop forward and back, past zero.',
   multiply: 'Set out equal groups of acorns on plates: 3 plates of 4. Count them all, then say it as 3 × 4. Swap to 4 plates of 3: same number?',
   divide: 'Deal out a bowl of chestnuts to everyone at the table like cards: one for you, one for me. Does it come out even? What is left over?',
@@ -1117,7 +1119,7 @@ const HANDS = {
   roman: 'Look for Roman numerals on clock faces, old buildings, book chapters and film credits. Build them with sticks: I, V, X.',
 };
 
-const GEN = { add: genAdd, sub: genSub, place: genPlace, patterns: genPatterns, arrays: genArrays, money: genMoney, time: genTime, measure: genMeasure, graphs: genGraphs, shapes: genShapes, words: genWords, times: genTimes, missing: genMissing, missimp: genSimplify, squares: genSquares, negatives: genNegatives, multiply: genMultiply, divide: genDivide, fractions: genFractions, factors: genFactors, round: genRounding, area: genArea, chance: genChance, roman: genRoman, thinking: genThinking, logic: genLogic, bonds: genBonds, order: genOrder, powers: genPowers };
+const GEN = { add: genAdd, sub: genSub, place: genPlace, patterns: genPatterns, arrays: genArrays, money: genMoney, time: genTime, measure: genMeasure, graphs: genGraphs, shapes: genShapes, words: genWords, times: genTimes, missing: genMissing, missimp: genSimplify, squares: genSquares, negatives: genNegatives, negnums: genNegNums, multiply: genMultiply, divide: genDivide, fractions: genFractions, factors: genFactors, round: genRounding, area: genArea, chance: genChance, roman: genRoman, thinking: genThinking, logic: genLogic, bonds: genBonds, order: genOrder, powers: genPowers };
 
 function buildChoices(ans, distract, neg) {
   const seen = new Set([String(ans)]), out = [{ v: ans, ok: true }];
@@ -1133,7 +1135,7 @@ function buildChoices(ans, distract, neg) {
   return shuffle(out);
 }
 // the level from which each topic answers on the number pad (missing = never; money keeps choices because of the decimal point)
-const PAD_FROM = { add: 1, sub: 1, times: 1, multiply: 1, divide: 1, bonds: 1, missing: 1, negatives: 1, words: 2, place: 3, patterns: 3, graphs: 3, measure: 3, area: 1, roman: 1, round: 2, chance: 2, fractions: 3, factors: 2, squares: 5, powers: 4, order: 6, time: 8 };
+const PAD_FROM = { add: 1, sub: 1, times: 1, multiply: 1, divide: 1, bonds: 1, missing: 1, negatives: 1, negnums: 4, words: 2, place: 3, patterns: 3, graphs: 3, measure: 3, area: 1, roman: 1, round: 2, chance: 2, fractions: 3, factors: 2, squares: 5, powers: 4, order: 6, time: 8 };
 // kind: 'current' (his level), 'easier' (review a level below), 'stretch' (next level up), 'again' (spaced review of a miss)
 function makeProblem(skill, level = state.levels[skill], seed = newSeed(), kind = 'current') {
   level = Math.max(1, Math.min(level, SKILLS[skill].levels.length));
@@ -1163,7 +1165,7 @@ let screen = 'home', sess = null, lastChanges = [], confirmReset = false, confir
 const REVIEW_DAYS = [1, 3, 7, 14, 30];
 const DAY = 864e5;
 const startOfDay = () => new Date().setHours(0, 0, 0, 0);
-const UNLOCK_ORDER = ['add', 'sub', 'place', 'arrays', 'multiply', 'times', 'divide', 'words', 'money', 'time', 'patterns', 'measure', 'graphs', 'shapes', 'fractions', 'round', 'area', 'order', 'missing', 'missimp', 'thinking', 'logic', 'bonds', 'factors', 'squares', 'powers', 'chance', 'roman', 'negatives'];
+const UNLOCK_ORDER = ['add', 'sub', 'place', 'arrays', 'multiply', 'times', 'divide', 'words', 'money', 'time', 'patterns', 'measure', 'graphs', 'shapes', 'fractions', 'round', 'area', 'order', 'missing', 'missimp', 'thinking', 'logic', 'bonds', 'factors', 'squares', 'powers', 'negnums', 'chance', 'roman', 'negatives'];
 function readyToStretch(k) {
   const r = (state.rec[k] || []).slice(-6);
   return r.length >= 4 && r.filter(Boolean).length / r.length >= 0.75;
@@ -1480,7 +1482,7 @@ const PREREQS = {
   sub: [['add', 2]], multiply: [['add', 3]], times: [['multiply', 3]], divide: [['multiply', 6]],
   fractions: [['divide', 3]], factors: [['times', 3]], area: [['multiply', 4]], chance: [['multiply', 6]],
   order: [['multiply', 6]], missing: [['add', 2]], missimp: [['order', 5]], squares: [['multiply', 8]], powers: [['multiply', 8]],
-  negatives: [['sub', 3]], round: [['place', 3]], roman: [['place', 2]], words: [['add', 2]], bonds: [], place: [],
+  negatives: [['sub', 3]], negnums: [['sub', 3]], round: [['place', 3]], roman: [['place', 2]], words: [['add', 2]], bonds: [], place: [],
 };
 function prereqGap(k) {
   if (state.mastered[k] || state.levels[k] > 2) return null;  // already well under way: no nagging
